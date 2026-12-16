@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="dashboard.BLL/dashboard.BLL.csproj" />
+  <Project Path="dashboard.DAL/dashboard.DAL.csproj" />
+  <Project Path="dashboard.PL/dashboard.PL.csproj" />
+</Solution>
