@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using dashboard.DAL.Data.Contexts;
+using dashboard.BLL.Interfaces;
+using dashboard.BLL.Rebositories;
 
 namespace dashboard.PL
 {
@@ -12,8 +14,12 @@ namespace dashboard.PL
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+            builder.Services.AddScoped < ICourseRebository, CourseRebository >();
+            builder.Services.AddScoped < IStudentCourseRepository, StudentCourserepository >();
 
-            builder.Services.AddDbContext<CoursesDbContext>(options =>
+
+            builder.Services.AddDbContext<DashboardDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             var app = builder.Build();

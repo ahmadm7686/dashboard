@@ -11,7 +11,7 @@ namespace dashboard.DAL.Models
 
         public int CourseId { get; set; }
         public Course? course { get; set; }
-        public List<string> PdfNames { get; set; }
+        public List<string>? PdfNames { get; set; }
 
 
 

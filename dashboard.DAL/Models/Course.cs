@@ -13,6 +13,7 @@ namespace dashboard.DAL.Models
         public int? InstractorId { get; set; }
         public Instractor? Instractor { get; set; }
         public List<StudentCourse>? students { get; set; }
+
         public List<Week>? Weeks { get; set; }
 
     }

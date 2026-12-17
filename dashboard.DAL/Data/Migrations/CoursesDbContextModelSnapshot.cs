@@ -9,7 +9,7 @@ using dashboard.DAL.Data.Contexts;
 
 namespace dashboard.DAL.Data.Migrations
 {
-    [DbContext(typeof(CoursesDbContext))]
+    [DbContext(typeof(DashboardDbContext))]
     partial class CoursesDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

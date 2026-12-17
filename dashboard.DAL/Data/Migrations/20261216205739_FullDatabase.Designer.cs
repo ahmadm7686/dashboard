@@ -10,7 +10,7 @@ using dashboard.DAL.Data.Contexts;
 
 namespace dashboard.DAL.Data.Migrations
 {
-    [DbContext(typeof(CoursesDbContext))]
+    [DbContext(typeof(DashboardDbContext))]
     [Migration("20261216205739_FullDatabase")]
     partial class FullDatabase
     {

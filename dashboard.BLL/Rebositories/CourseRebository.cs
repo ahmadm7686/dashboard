@@ -7,12 +7,12 @@ using System.Text;
 
 namespace dashboard.BLL.Rebositories
 {
-    internal class CourseRebositories : ICourseRebository
+    public class CourseRebository : ICourseRebository
     {
 
-        private readonly CoursesDbContext _context;
+        private readonly DashboardDbContext _context;
 
-        public CourseRebositories(CoursesDbContext context)
+        public CourseRebository(DashboardDbContext context)
         {
             _context = context;
         }

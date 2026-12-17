@@ -7,9 +7,9 @@ using System.Text;
 
 namespace dashboard.DAL.Data.Contexts
 {
-    public class CoursesDbContext : DbContext
+    public class DashboardDbContext : DbContext
     {
-        public CoursesDbContext(DbContextOptions<CoursesDbContext> options) : base(options)
+        public DashboardDbContext(DbContextOptions<DashboardDbContext> options) : base(options)
         {
 
         }

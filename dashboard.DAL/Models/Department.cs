@@ -10,7 +10,7 @@ namespace dashboard.DAL.Models
 
         public string Name { get; set; }
 
-        public List<Course> Courses { get; set; }
+        public List<Course>? Courses { get; set; }
 
         public List<Instractor>? Instractors { get; set; }
         public List<Student> Students { get; set; }
