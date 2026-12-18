@@ -21,7 +21,9 @@
                 <th>Name</th>
                 
                 <th>Grade</th>
-                <th>EditGrade</th>
+                <th>Edit Grade</th>
+                <th>Student Report</th>
+                
                 
             </tr>
         </thead>
@@ -33,8 +35,11 @@
                     <td>@item.Student.Name</td>
                     <td>@item.Grade</td>
                     <td>
-                        <a asp-action="EditGrade" asp-route-Studentid="@item.StudentId" asp-route-Courseid="@item.CourseId" class="btn btn-warning">EditGrade</a>
+                        <a asp-action="EditGrade" asp-route-id="@item.Id" class="btn btn-warning">Edit Grade</a>
                     </td>
+                    <td>
+                        <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-info">Student Report</a>
+                    </td>   
                 </tr>
                 
             }
