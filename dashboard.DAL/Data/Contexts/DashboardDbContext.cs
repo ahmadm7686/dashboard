@@ -21,6 +21,32 @@ namespace dashboard.DAL.Data.Contexts
 
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
             base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<StudentCourse>().UseTptMappingStrategy();
+
+            modelBuilder.Entity<StudentCourse>().ToTable("StudentCourses");
+            modelBuilder.Entity<WrittenStudentCourse>().ToTable("WrittenStudentCourses");
+            modelBuilder.Entity<PracticalStudentCourse>().ToTable("PracticalStudentCourses");
+
+
+            modelBuilder.Entity<Student>().Property(x => x.Gpa).HasPrecision(4, 2);
+
+            modelBuilder.Entity<WrittenStudentCourse>(e =>
+            {
+                e.Property(x => x.TermWork).HasPrecision(5, 2);
+                e.Property(x => x.MidTerm).HasPrecision(5, 2);
+                e.Property(x => x.FinalExam).HasPrecision(5, 2);
+            });
+
+            modelBuilder.Entity<PracticalStudentCourse>(e =>
+            {
+                e.Property(x => x.TheoryTermWork).HasPrecision(5, 2);
+                e.Property(x => x.PracticalTermWork).HasPrecision(5, 2);
+                e.Property(x => x.TheoryMidTerm).HasPrecision(5, 2);
+                e.Property(x => x.PracticalMidTerm).HasPrecision(5, 2);
+                e.Property(x => x.TheoryFinal).HasPrecision(5, 2);
+                e.Property(x => x.PracticalFinal).HasPrecision(5, 2);
+            });
+
         }
 
 
@@ -29,7 +55,7 @@ namespace dashboard.DAL.Data.Contexts
         public DbSet<Instractor> Instractors { get; set; }
         public DbSet<Student> Students{ get; set; }
 
-        public DbSet<StudentCourse> StudentCourse { get; set; }
+        public DbSet<StudentCourse> StudentCourses { get; set; }
         public DbSet<Week> Weeks { get; set; }
 
 

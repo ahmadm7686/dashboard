@@ -33,9 +33,9 @@
                 <tr>
                     
                     <td>@item.Student.Name</td>
-                    <td>@item.Grade</td>
+                    <td>@item.TotalGrade</td>
                     <td>
-                        <a asp-action="EditGrade" asp-route-id="@item.Id" class="btn btn-warning">Edit Grade</a>
+                        <a asp-action="EditGrade" asp-route-ScId="@item.Id" class="btn btn-warning">Edit Grade</a>
                     </td>
                     <td>
                         <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-info">Student Report</a>
