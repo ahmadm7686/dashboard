@@ -11,8 +11,8 @@ using dashboard.DAL.Data.Contexts;
 namespace dashboard.DAL.Data.Migrations
 {
     [DbContext(typeof(DashboardDbContext))]
-    [Migration("20261216205739_FullDatabase")]
-    partial class FullDatabase
+    [Migration("20261219195712_AddCreditHours")]
+    partial class AddCreditHours
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -32,14 +32,28 @@ namespace dashboard.DAL.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 10L, 10);
 
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CreditHours")
+                        .HasColumnType("int");
+
                     b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GradingType")
                         .HasColumnType("int");
 
                     b.Property<int?>("InstractorId")
                         .HasColumnType("int");
 
+                    b.Property<int>("MaximumGrade")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinimumGrade")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -60,7 +74,6 @@ namespace dashboard.DAL.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -80,10 +93,9 @@ namespace dashboard.DAL.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("StdId")
+                    b.Property<int?>("StdId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -104,14 +116,14 @@ namespace dashboard.DAL.Data.Migrations
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Gpa")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Gpa")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("StdId")
+                    b.Property<int?>("StdId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -132,9 +144,6 @@ namespace dashboard.DAL.Data.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Grade")
-                        .HasColumnType("int");
-
                     b.Property<int>("StudentId")
                         .HasColumnType("int");
 
@@ -144,7 +153,9 @@ namespace dashboard.DAL.Data.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("StudentCourse");
+                    b.ToTable("StudentCourses", (string)null);
+
+                    b.UseTptMappingStrategy();
                 });
 
             modelBuilder.Entity("dashboard.DAL.Models.Week", b =>
@@ -158,11 +169,10 @@ namespace dashboard.DAL.Data.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Number")
+                    b.Property<int?>("Number")
                         .HasColumnType("int");
 
                     b.PrimitiveCollection<string>("PdfNames")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -170,6 +180,56 @@ namespace dashboard.DAL.Data.Migrations
                     b.HasIndex("CourseId");
 
                     b.ToTable("Weeks");
+                });
+
+            modelBuilder.Entity("dashboard.DAL.Models.PracticalStudentCourse", b =>
+                {
+                    b.HasBaseType("dashboard.DAL.Models.StudentCourse");
+
+                    b.Property<decimal>("PracticalFinal")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PracticalMidTerm")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PracticalTermWork")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("TheoryFinal")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("TheoryMidTerm")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("TheoryTermWork")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.ToTable("PracticalStudentCourses", (string)null);
+                });
+
+            modelBuilder.Entity("dashboard.DAL.Models.WrittenStudentCourse", b =>
+                {
+                    b.HasBaseType("dashboard.DAL.Models.StudentCourse");
+
+                    b.Property<decimal>("FinalExam")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("MidTerm")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("TermWork")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.ToTable("WrittenStudentCourses", (string)null);
                 });
 
             modelBuilder.Entity("dashboard.DAL.Models.Course", b =>
@@ -207,17 +267,21 @@ namespace dashboard.DAL.Data.Migrations
 
             modelBuilder.Entity("dashboard.DAL.Models.StudentCourse", b =>
                 {
-                    b.HasOne("dashboard.DAL.Models.Course", null)
+                    b.HasOne("dashboard.DAL.Models.Course", "Course")
                         .WithMany("students")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("dashboard.DAL.Models.Student", null)
+                    b.HasOne("dashboard.DAL.Models.Student", "Student")
                         .WithMany("CourseGrades")
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("dashboard.DAL.Models.Week", b =>
@@ -229,6 +293,24 @@ namespace dashboard.DAL.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("course");
+                });
+
+            modelBuilder.Entity("dashboard.DAL.Models.PracticalStudentCourse", b =>
+                {
+                    b.HasOne("dashboard.DAL.Models.StudentCourse", null)
+                        .WithOne()
+                        .HasForeignKey("dashboard.DAL.Models.PracticalStudentCourse", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("dashboard.DAL.Models.WrittenStudentCourse", b =>
+                {
+                    b.HasOne("dashboard.DAL.Models.StudentCourse", null)
+                        .WithOne()
+                        .HasForeignKey("dashboard.DAL.Models.WrittenStudentCourse", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("dashboard.DAL.Models.Course", b =>

@@ -1,0 +1,50 @@
+﻿@model PracticalStudentCourse
+
+
+
+
+@{
+    ViewData["Title"] = "Edit Grade";
+    
+}
+
+
+<h1>Edit Grade</h1>
+<br />
+<br />
+
+<form asp-action="EditPracticalGrade">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="my-3">
+        <label asp-for="TheoryTermWork" class="form-label"></label>
+        <input asp-for="TheoryTermWork" class="form-control" />
+        <label asp-for="PracticalTermWork" class="form-label"></label>
+        <input asp-for="PracticalTermWork" class="form-control" />
+      
+    </div>
+    <div class="my-3">
+        <label asp-for="TheoryMidTerm" class="form-label"></label>
+        <input asp-for="TheoryMidTerm" class="form-control" />
+        <label asp-for="PracticalMidTerm" class="form-label"></label>
+        <input asp-for="PracticalMidTerm" class="form-control" />
+       
+    </div>
+    <div class="my-3">
+        <label asp-for="TheoryFinal" class="form-label"></label>
+        <input asp-for="TheoryFinal" class="form-control" />
+        <label asp-for="PracticalFinal" class="form-label"></label>
+        <input asp-for="PracticalFinal" class="form-control" />
+       
+    </div>
+    
+
+    <div>
+        <input type="submit" value="EditGrade" class="btn btn-primary" />
+        <a asp-action="StudentList" asp-route-id="@Model.CourseId" class="btn btn-light">Back to List</a>
+    </div>
+
+
+</form>
+

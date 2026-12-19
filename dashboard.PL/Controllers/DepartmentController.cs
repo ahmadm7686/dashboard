@@ -1,5 +1,7 @@
 ﻿using dashboard.BLL.Interfaces;
+using dashboard.DAL.Data.Configrations;
 using dashboard.DAL.Models;
+using dashboard.PL.services;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -23,12 +25,12 @@ namespace dashboard.PL.Controllers
             var departments = _departmentRepository.GetAllDepartments();
             return View(departments);
         }
-        public IActionResult Details(int? id)
+        public IActionResult Details(int? Deptid)
         {
-            if (id == null) { return BadRequest(); }
+            if (Deptid == null) { return BadRequest(); }
                
 
-            var department = _departmentRepository.GetDepartmentById(id.Value);
+            var department = _departmentRepository.GetDepartmentById(Deptid.Value);
 
             if (department == null) { return NotFound();}
                 
@@ -41,42 +43,76 @@ namespace dashboard.PL.Controllers
         {
             if (id == null) { return BadRequest(); }
 
-            var StudentCourse = _studentCourseRepository.GetAllByCourseId(id.Value);
-            return View(StudentCourse);
+            
+
+            var StudentsInCourse = _studentCourseRepository.GetAllByCourseId(id.Value);
+            return View(StudentsInCourse);
         }
         [HttpGet]
-        public IActionResult EditGrade(int? Id)
+        public IActionResult EditGrade(int? ScId)
         {
             
-            var CourseStudent = _studentCourseRepository.GetById(Id.Value);
-            if (CourseStudent == null) { return NotFound(); }
+            var CourseStudent = _studentCourseRepository.GetById(ScId.Value);
+
+            var Course = _courseRebository.GetCourseById(CourseStudent.CourseId);
+            if (Course.GradingType == GradingType.Written)
+            {
+                var written = (WrittenStudentCourse)CourseStudent;
+                return View("WrittenStudentCourse", written);
+            }
+            else
+            {
+                var practical = (PracticalStudentCourse)CourseStudent;
+                return View("PracticalStudentCourse", practical);
+            }
+
             
-            return View(CourseStudent);
         }
 
         [HttpPost]
-        public IActionResult EditGrade(StudentCourse studentCourse)
+        public IActionResult EditWrittenGrade(WrittenStudentCourse WstudentCourse)
         {
-            int count = _studentCourseRepository.Update(studentCourse);
+            int count = _studentCourseRepository.Update(WstudentCourse);
 
             if (count > 0)
             {
                 return RedirectToAction(
                     nameof(StudentList),
-                    new { id = studentCourse.CourseId }
+                    new { id = WstudentCourse.CourseId }
                 );
             }
 
-            return View(studentCourse);
+            return View(WstudentCourse);
+        }
+        [HttpPost]
+        public IActionResult EditPracticalGrade(PracticalStudentCourse PstudentCourse)
+        {
+            int count = _studentCourseRepository.Update(PstudentCourse);
+
+            if (count > 0)
+            {
+                return RedirectToAction(
+                    nameof(StudentList),
+                    new { id = PstudentCourse.CourseId }
+                );
+            }
+
+            return View(PstudentCourse);
         }
 
+
         public IActionResult StudentReport(int? Id)
-        {
+       {
             
 
             var StudentCourses = _studentCourseRepository.GetAllByStudentId(Id.Value);
-        
-            
+
+            var Gpa = Calculate.CalculateGpa(StudentCourses.ToList());
+
+            var student = StudentCourses.FirstOrDefault()?.Student;
+            student.Gpa = Gpa;
+
+           ViewData["Gpa"] = Gpa;
 
             return View(StudentCourses);
         }

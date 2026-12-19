@@ -1,4 +1,5 @@
-﻿using System;
+﻿using dashboard.DAL.Data.Configrations;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -7,7 +8,13 @@ namespace dashboard.DAL.Models
     public class Course
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+       
+        public string? Name { get; set; }
+        public string? Code { get; set; }
+        public decimal MaximumGrade { get; set; }
+        public decimal MinimumGrade { get; set; }
+        public GradingType GradingType { get; set; }
+        public int CreditHours { get; set; }
         public int? DepartmentId { get; set; }
         public Department? Department { get; set; }
         public int? InstractorId { get; set; }

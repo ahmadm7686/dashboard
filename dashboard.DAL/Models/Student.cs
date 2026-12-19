@@ -8,15 +8,15 @@ namespace dashboard.DAL.Models
     {
         public int Id { get; set; }
 
-        public int StdId { get; set; }
+        public int? StdId { get; set; }
 
-        public string Name { get; set; }
+        public string? Name { get; set; }
 
         public List<StudentCourse>? CourseGrades { get; set; }
 
         public Department? Department { get; set; }
 
-        public int Gpa { get; set; }
+        public decimal? Gpa { get; set; }
 
 
 
