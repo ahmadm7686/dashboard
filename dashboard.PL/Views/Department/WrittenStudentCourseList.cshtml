@@ -1,0 +1,132 @@
+﻿@model IEnumerable<WrittenStudentCourse>
+
+@{
+    ViewData["Title"] = "Students & Grades";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div>
+        <h2 class="mb-1">Students &amp; Grades</h2>
+        <p class="text-muted mb-0">Review grades, edit them, or open a student report</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        @if (Model != null && Model.Any())
+        {
+            <span class="badge bg-primary fs-6">@Model.Count() Students</span>
+        }
+        <button type="button" onclick="window.print()" class="btn btn-outline-secondary">Print</button>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    var course = Model.First().Course;
+
+    var passed = Model.Count(x => x.Course.MaximumGrade > 0
+        && x.TotalGrade / x.Course.MaximumGrade * 100 >= 50);
+    var failed = Model.Count() - passed;
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-start border-4 border-primary">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Total Students</div>
+                    <div class="fs-4 fw-bold">@Model.Count()</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-start border-4 border-success">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Passed</div>
+                    <div class="fs-4 fw-bold text-success">@passed</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-start border-4 border-danger">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Failed</div>
+                    <div class="fs-4 fw-bold text-danger">@failed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width:60px" class="text-center">#</th>
+                        <th>Student Name</th>
+                        <th class="text-center">Term Work<br /><small>(@course.MaxTermWork)</small></th>
+                        <th class="text-center">Midterm<br /><small>(@course.MaxMidTerm)</small></th>
+                        <th class="text-center">Final Exam<br /><small>(@course.MaxFinalExam)</small></th>
+                        <th class="text-center">Total<br /><small>(@course.MaximumGrade)</small></th>
+                        <th class="text-center" style="width:110px">Percentage</th>
+                        <th class="text-center" style="width:110px">Letter Grade</th>
+                        <th class="text-center" style="width:110px">Status</th>
+                        <th class="text-center no-print" style="width:200px">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        var max = item.Course.MaximumGrade;
+                        var percentage = max > 0 ? item.TotalGrade / max * 100 : 0;
+                        var isPass = percentage >= 50;
+
+                        <tr class="@(isPass ? "" : "table-danger")">
+                            <td class="text-center text-muted">@(i++)</td>
+                            <td class="fw-semibold">@item.Student.Name</td>
+                            <td class="text-center">@item.TermWork.ToString("0.##")</td>
+                            <td class="text-center">@item.MidTerm.ToString("0.##")</td>
+                            <td class="text-center">@item.FinalExam.ToString("0.##")</td>
+                            <td class="text-center fw-bold">@item.TotalGrade.ToString("0.##")</td>
+                            <td class="text-center">@percentage.ToString("0.#")%</td>
+                            <td class="text-center">@item.letterGrade</td>
+                            <td class="text-center">
+                                @if (isPass)
+                                {
+                                    <span class="badge bg-success">Pass</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Fail</span>
+                                }
+                            </td>
+                            <td class="text-center no-print">
+                                <a asp-action="EditGrade" asp-route-ScId="@item.Id" class="btn btn-sm btn-warning">Edit Grade</a>
+                                <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-sm btn-info">Report</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4 text-center">
+        <h5 class="mb-0">There are no students in this course yet</h5>
+    </div>
+}
+
+<style>
+    @@media print {
+        .no-print, nav, footer {
+            display: none !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: none !important;
+        }
+    }
+</style>

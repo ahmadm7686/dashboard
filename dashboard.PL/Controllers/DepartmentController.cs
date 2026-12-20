@@ -43,10 +43,34 @@ namespace dashboard.PL.Controllers
         {
             if (id == null) { return BadRequest(); }
 
-            
 
             var StudentsInCourse = _studentCourseRepository.GetAllByCourseId(id.Value);
-            return View(StudentsInCourse);
+            foreach (var sc in StudentsInCourse)
+            {
+                decimal MaxGrade = sc.Course.MaximumGrade;
+                int hours = sc.Course.CreditHours;
+                decimal percentage = sc.TotalGrade / MaxGrade * 100;
+
+                string letterGrade = Calculate.LetterGrade(percentage);
+                sc.letterGrade = letterGrade;
+                
+            }
+            _studentCourseRepository.Complete();
+
+
+            var Course = _courseRebository.GetCourseById(id.Value);
+            if (Course.GradingType == GradingType.Written)
+            {
+                var written = StudentsInCourse.OfType<WrittenStudentCourse>().ToList();
+                return View("WrittenStudentCourseList", written);
+
+            }
+            else
+            {
+                var practical = StudentsInCourse.OfType<PracticalStudentCourse>().ToList();
+                return View("PracticalStudentCourseList", practical);
+
+            }
         }
         [HttpGet]
         public IActionResult EditGrade(int? ScId)
@@ -112,7 +136,9 @@ namespace dashboard.PL.Controllers
             var student = StudentCourses.FirstOrDefault()?.Student;
             student.Gpa = Gpa;
 
-           ViewData["Gpa"] = Gpa;
+            _studentCourseRepository.Complete();
+
+            ViewData["Gpa"] = Gpa;
 
             return View(StudentCourses);
         }

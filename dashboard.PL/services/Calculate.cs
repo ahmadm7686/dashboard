@@ -43,5 +43,28 @@ namespace dashboard.PL.services
 
             return Math.Round(totalPoints / totalHours, 2);
         }
+
+        public static string LetterGrade(decimal percentage)
+        {
+
+            if (percentage >= 90) return "A";
+            if (percentage >= 85) return "B+";
+            if (percentage >= 80) return "B";
+            if (percentage >= 75) return "C+";
+            if (percentage >= 70) return "C";
+            if (percentage >= 65) return "D+";
+            if (percentage >= 60) return "D";
+            if (percentage >= 55) return "F";
+            if (percentage >= 50) return "F";
+            return "F";
+        }
+
+
+
+
+
+
+
+
     }
 }
