@@ -11,7 +11,8 @@ namespace dashboard.BLL.Interfaces
         IEnumerable<StudentCourse> GetAllByStudentId(int StudentId);
         StudentCourse? GetById(int Id);
         int Update(StudentCourse studentCourse);
-        
+        int Complete();
+
 
 
     }

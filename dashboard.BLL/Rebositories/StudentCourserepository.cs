@@ -16,9 +16,15 @@ namespace dashboard.BLL.Rebositories
         {
             _context = context;
         }
+
+        public int Complete()
+        {
+            return _context.SaveChanges();
+        }
+
         public IEnumerable<StudentCourse> GetAllByCourseId(int CourseId)
         {
-            return _context.StudentCourses.Include(sc => sc.Student).Where(sc => sc.CourseId == CourseId);
+            return _context.StudentCourses.Include(sc => sc.Student).Include(x => x.Course).Where(sc => sc.CourseId == CourseId);
             
         }
 

@@ -44,6 +44,24 @@ namespace dashboard.DAL.Data.Migrations
                     b.Property<int?>("InstractorId")
                         .HasColumnType("int");
 
+                    b.Property<int>("MaxFinalExam")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxMidTerm")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxPracticalFinalExam")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxPracticalMidTerm")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxPracticalTermWork")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxTermWork")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("MaximumGrade")
                         .HasColumnType("decimal(18,2)");
 
@@ -143,6 +161,9 @@ namespace dashboard.DAL.Data.Migrations
 
                     b.Property<int>("StudentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("letterGrade")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

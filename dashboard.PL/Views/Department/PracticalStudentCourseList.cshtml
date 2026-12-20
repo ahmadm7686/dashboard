@@ -1,0 +1,143 @@
+﻿@model IEnumerable<PracticalStudentCourse>
+
+@{
+    ViewData["Title"] = "Students & Grades";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div>
+        <h2 class="mb-1">Students &amp; Grades</h2>
+        <p class="text-muted mb-0">Review grades, edit them, or open a student report</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        @if (Model != null && Model.Any())
+        {
+            <span class="badge bg-primary fs-6">@Model.Count() Students</span>
+        }
+        <button type="button" onclick="window.print()" class="btn btn-outline-secondary">Print</button>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    var course = Model.First().Course;
+
+    var passed = Model.Count(x => x.Course.MaximumGrade > 0
+        && x.TotalGrade / x.Course.MaximumGrade * 100 >= 50);
+    var failed = Model.Count() - passed;
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-start border-4 border-primary">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Total Students</div>
+                    <div class="fs-4 fw-bold">@Model.Count()</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-start border-4 border-success">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Passed</div>
+                    <div class="fs-4 fw-bold text-success">@passed</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-start border-4 border-danger">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Failed</div>
+                    <div class="fs-4 fw-bold text-danger">@failed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th rowspan="2" style="width:50px">#</th>
+                        <th rowspan="2" class="text-start">Student Name</th>
+                        <th colspan="2">Term Work</th>
+                        <th colspan="2">Midterm</th>
+                        <th colspan="2">Final Exam</th>
+                        <th rowspan="2">Total<br /><small>(@course.MaximumGrade.ToString("0.##"))</small></th>
+                        <th rowspan="2">Percentage</th>
+                        <th rowspan="2">Grade</th>
+                        <th rowspan="2">Status</th>
+                        <th rowspan="2" class="no-print" style="width:150px">Actions</th>
+                    </tr>
+                    <tr>
+                        <th><small>Theory (@course.MaxTermWork)</small></th>
+                        <th><small>Practical (@course.MaxPracticalTermWork)</small></th>
+                        <th><small>Theory (@course.MaxMidTerm)</small></th>
+                        <th><small>Practical (@course.MaxPracticalMidTerm)</small></th>
+                        <th><small>Theory (@course.MaxFinalExam)</small></th>
+                        <th><small>Practical (@course.MaxPracticalFinalExam)</small></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        var max = item.Course.MaximumGrade;
+                        var percentage = max > 0 ? item.TotalGrade / max * 100 : 0;
+                        var isPass = percentage >= 50;
+
+                        <tr class="@(isPass ? "" : "table-danger")">
+                            <td class="text-muted">@(i++)</td>
+                            <td class="fw-semibold text-start">@item.Student.Name</td>
+                            <td>@item.TheoryTermWork.ToString("0.##")</td>
+                            <td>@item.PracticalTermWork.ToString("0.##")</td>
+                            <td>@item.TheoryMidTerm.ToString("0.##")</td>
+                            <td>@item.PracticalMidTerm.ToString("0.##")</td>
+                            <td>@item.TheoryFinal.ToString("0.##")</td>
+                            <td>@item.PracticalFinal.ToString("0.##")</td>
+                            <td class="fw-bold">@item.TotalGrade.ToString("0.##")</td>
+                            <td>@percentage.ToString("0.#")%</td>
+                            <td><span class="badge @(isPass ? "bg-success" : "bg-danger") fs-6">@item.letterGrade</span></td>
+                            <td>
+                                @if (isPass)
+                                {
+                                    <span class="badge bg-success">Pass</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Fail</span>
+                                }
+                            </td>
+                            <td class="no-print text-nowrap">
+                                <a asp-action="EditGrade" asp-route-ScId="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                                <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-sm btn-info">Report</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4 text-center">
+        <h5 class="mb-0">There are no students in this course yet</h5>
+    </div>
+}
+
+<style>
+    @@media print {
+        .no-print, nav, footer {
+            display: none !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: none !important;
+        }
+    }
+</style>
