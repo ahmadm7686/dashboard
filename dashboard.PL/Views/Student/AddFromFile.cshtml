@@ -1,0 +1,27 @@
+﻿
+@{
+    ViewData["Title"] = "Import Students";
+}
+
+<h2 class="mb-4">Import Students</h2>
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-success">@ViewBag.Message</div>
+}
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="AddFromFile" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label">Word file (.docx) - كل اسم في سطر</label>
+                <input type="file" name="file" accept=".docx" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Upload</button>
+        </form>
+    </div>
+</div>
