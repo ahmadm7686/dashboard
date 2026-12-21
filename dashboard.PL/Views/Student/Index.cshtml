@@ -1,0 +1,50 @@
+﻿@model IEnumerable<Student>
+@{
+    ViewData["Title"] = "Students";
+}
+
+@functions {
+     int number = 1;
+}
+<h2>Students</h2>
+<br />
+<br />
+<a asp-action="Create" class="btn btn-primary">Add Student</a>
+<br />
+<br />
+<a asp-action="AddFromFile" class="btn btn-secondary">Add Student from File</a>
+
+<br />
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Number</th>
+            <th>Name</th>
+            <th>Actions</th>
+            
+        </tr>
+    </thead>
+    <tbody>
+        
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@number</td>
+                <td>@student.Name</td>
+                <td>
+                    
+                    <a asp-action="Delete" asp-route-id="@student.Id" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+            number++;
+        }
+    </tbody>
+</table>

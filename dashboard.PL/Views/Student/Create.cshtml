@@ -1,0 +1,25 @@
+﻿@model Student
+
+@{
+    ViewData["Title"] = "Create";
+    
+}
+
+<h1>Create Student</h1>
+<br />
+<br />
+
+<form asp-action="Create">
+
+    <div>
+        <label asp-for="Name" class="control-label"></label>
+        <input asp-for="Name" class="form-control" />       
+    </div>
+
+    <div>
+        <input type="submit" value="Create" class="btn btn-primary" />
+        <a asp-action="Index" class="btn btn-light">Back to List</a>
+    </div>
+
+
+</form>

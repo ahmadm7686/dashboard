@@ -30,6 +30,8 @@ namespace dashboard.PL.services
 
             foreach (var sc in studentCourses)
             {
+                if (sc.Course.Name != null && sc.Course.Name.Contains("English", StringComparison.OrdinalIgnoreCase))
+                    continue;
                 MaxGrade = sc.Course.MaximumGrade;
                 int hours = sc.Course.CreditHours;
                 decimal percentage = sc.TotalGrade / MaxGrade * 100;
