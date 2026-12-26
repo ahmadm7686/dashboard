@@ -7,10 +7,13 @@ namespace dashboard.PL.Controllers
     {
         private readonly ICourseRebository _coursesRebository;
         private readonly IDepartmentRepository _departmentRepository;
-        public CoursesController(ICourseRebository coursesRebository , IDepartmentRepository departmentRepository)
+        private readonly IStudentRepository _studentRepository;
+
+        public CoursesController(ICourseRebository coursesRebository , IDepartmentRepository departmentRepository, IStudentRepository studentRepository)
         {
             _coursesRebository = coursesRebository;
             _departmentRepository = departmentRepository;
+            _studentRepository = studentRepository;
         }
 
 
@@ -21,6 +24,18 @@ namespace dashboard.PL.Controllers
 
             return View(courses);
         }
+       /* public IActionResult AddToCart(int? id , int? StudentId)
+        {
+            var course = _coursesRebository.GetCourseById(id.Value);
+            var student = _studentRepository.GetById(StudentId.Value);
+            student.RequestCourses.Add(course);
+            return View();
+        }
+       */
+
+
+
+
 
 
 

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using dashboard.DAL.Data.Contexts;
 using dashboard.BLL.Interfaces;
 using dashboard.BLL.Rebositories;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace dashboard.PL
 {
@@ -22,6 +23,11 @@ namespace dashboard.PL
 
             builder.Services.AddDbContext<DashboardDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.Configure<FormOptions>(o =>
+            {
+                o.ValueCountLimit = 20000;   // الافتراضي 1024 وده قليل على 411 طالب
+            });
 
             var app = builder.Build();
 

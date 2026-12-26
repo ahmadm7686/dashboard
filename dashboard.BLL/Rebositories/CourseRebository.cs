@@ -1,6 +1,7 @@
 ﻿using dashboard.BLL.Interfaces;
 using dashboard.DAL.Data.Contexts;
 using dashboard.DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,12 +17,25 @@ namespace dashboard.BLL.Rebositories
         {
             _context = context;
         }
+        public IEnumerable<Course> GetAllCourses()
+        {
+            return _context.Courses.Include(c => c.Instractor).ToList();
+        }
+
+        public Course? GetCourseById(int id)
+        {
+            return _context.Courses.Find(id);
+        }
+
+
+
+
 
         public int AddCourse(Course course)
         {
             _context.Courses.Add(course);
 
-            return _context.SaveChanges(); ;
+            return _context.SaveChanges(); 
         }
 
         public int DeleteCourse(Course course)
@@ -30,15 +44,7 @@ namespace dashboard.BLL.Rebositories
             return _context.SaveChanges();
         }
 
-        public IEnumerable<Course> GetAllCourses()
-        {
-            return _context.Courses.ToList();
-        }
-
-        public Course? GetCourseById(int id)
-        {
-            return _context.Courses.Find(id);
-        }
+       
 
         public int UpdateCourse(Course course)
         {

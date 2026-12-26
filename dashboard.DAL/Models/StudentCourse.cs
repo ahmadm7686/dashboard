@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.ComponentModel.DataAnnotations.Schema;
+using dashboard.DAL.Data.Configrations;
 
 namespace dashboard.DAL.Models
 {
@@ -11,6 +12,8 @@ namespace dashboard.DAL.Models
         public int CourseId { get; set; }
         public int StudentId { get; set; }
         public string? letterGrade { get; set; }
+
+        public CourseStatus Status { get; set; } = 0;
         public Student Student { get; set; }
         public Course Course { get; set; }
 
