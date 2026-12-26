@@ -1,38 +1,49 @@
-﻿@model IEnumerable<PracticalStudentCourse>
+﻿@using System.Globalization
+@model IEnumerable<PracticalStudentCourse>
 
 @{
     ViewData["Title"] = "Students & Grades";
+    var inv = CultureInfo.InvariantCulture;
+    var list = Model?.ToList() ?? new List<PracticalStudentCourse>();
+    var statusOptions = Html.GetEnumSelectList<CourseStatus>().ToList();   // مرة واحدة بدل 411 مرة
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4 no-print">
-    <div>
-        <h2 class="mb-1">Students &amp; Grades</h2>
-        <p class="text-muted mb-0">Review grades, edit them, or open a student report</p>
-    </div>
-
-    <div class="d-flex align-items-center gap-2">
-        @if (Model != null && Model.Any())
-        {
-            <span class="badge bg-primary fs-6">@Model.Count() Students</span>
-        }
-        <button type="button" onclick="window.print()" class="btn btn-outline-secondary">Print</button>
-    </div>
-</div>
-
-@if (Model != null && Model.Any())
+@if (TempData["Message"] != null)
 {
-    var course = Model.First().Course;
+    <div class="alert alert-success no-print">@TempData["Message"]</div>
+}
 
-    var passed = Model.Count(x => x.Course.MaximumGrade > 0
-        && x.TotalGrade / x.Course.MaximumGrade * 100 >= 50);
-    var failed = Model.Count() - passed;
+@if (list.Any())
+{
+    var course = list.First().Course;
+    var isEnglish = course.Name != null &&
+    new[] { "english", "انجليز", "إنجليز" }
+        .Any(n => course.Name.Contains(n, StringComparison.OrdinalIgnoreCase));
+
+    var passed = list.Count(x => x.Course.MaximumGrade > 0 &&
+        x.TotalGrade / x.Course.MaximumGrade * 100 >= 50);
+    var failed = list.Count - passed;
+
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <div>
+            <h2 class="mb-1">Students &amp; Grades</h2>
+            <p class="text-muted mb-0">Edit grades, then Save or Save All</p>
+        </div>
+
+        <div class="d-flex gap-2 align-items-center">
+            <span class="badge bg-primary fs-6">@list.Count Students</span>
+            <span id="changedCount" class="badge bg-warning text-dark fs-6 d-none">0 edited</span>
+            <button type="button" onclick="saveGrades()" class="btn btn-success">Save All</button>
+            <button type="button" onclick="window.print()" class="btn btn-outline-secondary">Print</button>
+        </div>
+    </div>
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="card shadow-sm border-start border-4 border-primary">
                 <div class="card-body py-2">
                     <div class="text-muted small">Total Students</div>
-                    <div class="fs-4 fw-bold">@Model.Count()</div>
+                    <div class="fs-4 fw-bold">@list.Count</div>
                 </div>
             </div>
         </div>
@@ -54,73 +65,102 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <table class="table table-hover align-middle mb-0 text-center">
-                <thead class="table-dark">
-                    <tr>
-                        <th rowspan="2" style="width:50px">#</th>
-                        <th rowspan="2" class="text-start">Student Name</th>
-                        <th colspan="2">Term Work</th>
-                        <th colspan="2">Midterm</th>
-                        <th colspan="2">Final Exam</th>
-                        <th rowspan="2">Total<br /><small>(@course.MaximumGrade.ToString("0.##"))</small></th>
-                        <th rowspan="2">Percentage</th>
-                        <th rowspan="2">Grade</th>
-                        <th rowspan="2">Status</th>
-                        <th rowspan="2" class="no-print" style="width:150px">Actions</th>
-                    </tr>
-                    <tr>
-                        <th><small>Theory (@course.MaxTermWork)</small></th>
-                        <th><small>Practical (@course.MaxPracticalTermWork)</small></th>
-                        <th><small>Theory (@course.MaxMidTerm)</small></th>
-                        <th><small>Practical (@course.MaxPracticalMidTerm)</small></th>
-                        <th><small>Theory (@course.MaxFinalExam)</small></th>
-                        <th><small>Practical (@course.MaxPracticalFinalExam)</small></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @{
-                        int i = 1;
-                    }
-                    @foreach (var item in Model)
-                    {
-                        var max = item.Course.MaximumGrade;
-                        var percentage = max > 0 ? item.TotalGrade / max * 100 : 0;
-                        var isPass = percentage >= 50;
+    <form id="saveAllForm" asp-action="SaveAllPractical" method="post">
+        <input type="hidden" name="courseId" value="@course.Id" />
 
-                        <tr class="@(isPass ? "" : "table-danger")">
-                            <td class="text-muted">@(i++)</td>
-                            <td class="fw-semibold text-start">@item.Student.Name</td>
-                            <td>@item.TheoryTermWork.ToString("0.##")</td>
-                            <td>@item.PracticalTermWork.ToString("0.##")</td>
-                            <td>@item.TheoryMidTerm.ToString("0.##")</td>
-                            <td>@item.PracticalMidTerm.ToString("0.##")</td>
-                            <td>@item.TheoryFinal.ToString("0.##")</td>
-                            <td>@item.PracticalFinal.ToString("0.##")</td>
-                            <td class="fw-bold">@item.TotalGrade.ToString("0.##")</td>
-                            <td>@percentage.ToString("0.#")%</td>
-                            <td><span class="badge @(isPass ? "bg-success" : "bg-danger") fs-6">@item.letterGrade</span></td>
-                            <td>
-                                @if (isPass)
-                                {
-                                    <span class="badge bg-success">Pass</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-danger">Fail</span>
-                                }
-                            </td>
-                            <td class="no-print text-nowrap">
-                                <a asp-action="EditGrade" asp-route-ScId="@item.Id" class="btn btn-sm btn-warning">Edit</a>
-                                <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-sm btn-info">Report</a>
-                            </td>
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th rowspan="2">#</th>
+                            <th rowspan="2" class="text-start">Student Name</th>
+                            <th colspan="2">Term Work</th>
+                            <th colspan="2">Midterm</th>
+                            <th colspan="2">Final Exam</th>
+                            <th rowspan="2">Total<br /><small>(@course.MaximumGrade.ToString("0.##"))</small></th>
+                            <th rowspan="2">Percentage</th>
+                            <th rowspan="2">Grade</th>
+                            <th rowspan="2">Status</th>
+                            <th rowspan="2">Course Status</th>
+                            <th rowspan="2" class="no-print">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                        <tr>
+                            <th><small>Theory (@course.MaxTermWork)</small></th>
+                            <th><small>Practical (@course.MaxPracticalTermWork)</small></th>
+                            <th><small>Theory (@course.MaxMidTerm)</small></th>
+                            <th><small>Practical (@course.MaxPracticalMidTerm)</small></th>
+                            <th><small>@(isEnglish ? "Written" : "Theory") (@course.MaxFinalExam)</small></th>
+                            <th><small>@(isEnglish ? "Final Oral" : "Practical") (@course.MaxPracticalFinalExam)</small></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (int i = 0; i < list.Count; i++)
+                        {
+                            var item = list[i];
+                            var max = item.Course.MaximumGrade;
+                            var percentage = max > 0 ? item.TotalGrade / max * 100 : 0;
+                            var isPass = percentage >= 50;
+                            var statusValue = Convert.ToInt32(item.Status).ToString();
+                            var grades = new (string Name, decimal Value)[]
+                            {
+                                ("TheoryTermWork", item.TheoryTermWork),
+                                ("PracticalTermWork", item.PracticalTermWork),
+                                ("TheoryMidTerm", item.TheoryMidTerm),
+                                ("PracticalMidTerm", item.PracticalMidTerm),
+                                ("TheoryFinal", item.TheoryFinal),
+                                ("PracticalFinal", item.PracticalFinal)
+                            };
+
+                            <tr id="row-@item.Id"
+                                data-id="@item.Id"
+                                data-course="@item.CourseId"
+                                data-student="@item.StudentId"
+                                data-letter="@item.letterGrade"
+                                class="@(isPass ? "" : "table-danger")">
+
+                                <td>@(i + 1)</td>
+                                <td class="fw-semibold text-start">@item.Student.Name</td>
+
+                                @foreach (var g in grades)
+                                {
+                                    <td>
+                                        <input name="@g.Name" type="text" inputmode="decimal"
+                                               value="@g.Value.ToString("0.##", inv)"
+                                               class="form-control form-control-sm text-center mx-auto grade-input" />
+                                    </td>
+                                }
+
+                                <td class="fw-bold">@item.TotalGrade.ToString("0.##")</td>
+                                <td>@percentage.ToString("0.#")%</td>
+                                <td><span class="badge @(isPass ? "bg-success" : "bg-danger") fs-6">@item.letterGrade</span></td>
+                                <td><span class="badge @(isPass ? "bg-success" : "bg-danger")">@(isPass ? "Pass" : "Fail")</span></td>
+
+                                <td style="min-width:180px">
+                                    <select name="Status" class="form-select form-select-sm text-center course-status">
+                                        @foreach (var s in statusOptions)
+                                        {
+                                            <option value="@s.Value" selected="@(s.Value == statusValue)">@s.Text</option>
+                                        }
+                                    </select>
+                                </td>
+
+                                <td class="no-print text-nowrap">
+                                    <button type="button" onclick="saveGrades(this)" class="btn btn-sm btn-success">Save</button>
+                                    <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-sm btn-info">Report</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
+
+        <div class="mt-3 no-print">
+            <button type="button" onclick="saveGrades()" class="btn btn-success">Save All</button>
+        </div>
+    </form>
 }
 else
 {
@@ -130,6 +170,40 @@ else
 }
 
 <style>
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    .form-control, .form-select, .btn {
+        transition: none !important;
+    }
+
+        .form-control.grade-input {
+            width: 75px;
+        }
+
+    .course-status {
+        width: 160px;
+        margin: 0 auto;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 5px 34px 5px 14px !important;
+    }
+
+        .course-status.status-normal {
+            background-color: #e8f5e9;
+            border-color: #a5d6a7;
+            color: #2e7d32;
+        }
+
+        .course-status.status-other {
+            background-color: #fff3e0;
+            border-color: #ffcc80;
+            color: #e65100;
+        }
+
     @@media print {
         .no-print, nav, footer {
             display: none !important;
@@ -139,5 +213,156 @@ else
             box-shadow: none !important;
             border: none !important;
         }
+
+        input.form-control {
+            border: none !important;
+            background: transparent !important;
+        }
+
+        .course-status {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            width: auto;
+            text-align: center;
+        }
     }
 </style>
+
+<script>
+    const form = document.getElementById('saveAllForm');
+    const editedRowIds = new Set();
+
+    // إخفاء الصفر عند الدخول للخانة
+    form?.addEventListener('focusin', e => {
+        if (e.target.matches('.grade-input') && Number(e.target.value.replace(',', '.')) === 0)
+            e.target.value = '';
+    });
+
+    // إرجاع الصفر عند الخروج من خانة فاضية
+    form?.addEventListener('focusout', e => {
+        if (e.target.matches('.grade-input') && e.target.value.trim() === '')
+            e.target.value = '0';
+    });
+
+    // تسجيل الصف المعدّل (درجة أو Course Status)
+    form?.addEventListener('input', e => {
+        const t = e.target;
+
+        if (t.matches('.course-status')) paintStatus(t);
+        else if (!t.matches('.grade-input')) return;
+
+        editedRowIds.add(t.closest('tr').id);
+        updateChangedCount();
+    });
+
+    // التنقل بالأسهم
+    form?.addEventListener('keydown', e => {
+        const input = e.target;
+        if (!input.matches('.grade-input')) return;
+
+        const row = input.closest('tr');
+        const cells = [...row.querySelectorAll('.grade-input')];
+        const col = cells.indexOf(input);
+        const len = input.value.length;
+        const noSel = input.selectionStart === input.selectionEnd;
+
+        const moves = {
+            ArrowRight: () => noSel && input.selectionEnd === len && cells[col + 1],
+            ArrowLeft: () => noSel && input.selectionStart === 0 && cells[col - 1],
+            ArrowDown: () => row.nextElementSibling?.querySelectorAll('.grade-input')[col],
+            ArrowUp: () => row.previousElementSibling?.querySelectorAll('.grade-input')[col]
+        };
+
+        const target = moves[e.key]?.();
+        if (!target) return;
+
+        e.preventDefault();
+
+        const pos = e.key === 'ArrowRight' ? 0
+            : e.key === 'ArrowLeft' ? target.value.length
+                : input.selectionStart;
+
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        target.setSelectionRange(Math.min(pos, target.value.length), Math.min(pos, target.value.length));
+    });
+
+    // تلوين الـ Course Status
+    function paintStatus(select) {
+        const isNormal = select.options[select.selectedIndex].text.trim().toLowerCase() === 'normal';
+        select.classList.toggle('status-normal', isNormal);
+        select.classList.toggle('status-other', !isNormal);
+    }
+    document.querySelectorAll('.course-status').forEach(paintStatus);
+
+    function updateChangedCount() {
+        const badge = document.getElementById('changedCount');
+        badge.textContent = editedRowIds.size + ' edited';
+        badge.classList.toggle('d-none', editedRowIds.size === 0);
+    }
+
+    // التحقق من الدرجات (الفاضي = 0)
+    function validateRows(rows) {
+        for (const input of rows.flatMap(r => [...r.querySelectorAll('.grade-input')])) {
+            const v = input.value.trim().replace(',', '.') || '0';
+
+            if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(v)) {
+                alert('Please enter a valid non-negative grade with up to 2 decimal places.');
+                input.focus();
+                return false;
+            }
+            input.value = v;
+        }
+        return true;
+    }
+
+    // Save (button = صف واحد) / Save All (بدون button = الصفوف المعدلة)
+    function saveGrades(button) {
+        const singleRow = button?.closest('tr');
+        const rows = singleRow
+            ? [singleRow]
+            : [...editedRowIds].map(id => document.getElementById(id));
+
+        if (!rows.length) {
+            alert('مفيش تعديلات عشان تتحفظ');
+            return;
+        }
+        if (!validateRows(rows)) return;
+
+        const f = document.createElement('form');
+        f.method = 'post';
+        f.action = form.action;
+
+        const add = (name, value) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            f.appendChild(input);
+        };
+
+        // الـ Token و courseId من الفورم الاصلي
+        ['__RequestVerificationToken', 'courseId'].forEach(n => {
+            const el = form.querySelector(`[name="${n}"]`);
+            if (el) add(n, el.value);
+        });
+
+        rows.forEach((row, index) => {
+            const prefix = singleRow ? 'studentCourse' : `rows[${index}]`;
+            const d = row.dataset;
+
+            add(`${prefix}.Id`, d.id);
+            add(`${prefix}.CourseId`, d.course);
+            add(`${prefix}.StudentId`, d.student);
+            add(`${prefix}.letterGrade`, d.letter);
+
+            row.querySelectorAll('[name]').forEach(input => add(`${prefix}.${input.name}`, input.value));
+        });
+
+        document.body.appendChild(f);
+        f.submit();
+    }
+</script>

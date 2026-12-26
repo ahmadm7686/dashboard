@@ -73,56 +73,7 @@ namespace dashboard.PL.Controllers
             }
         }
         [HttpGet]
-        public IActionResult EditGrade(int? ScId)
-        {
-            
-            var CourseStudent = _studentCourseRepository.GetById(ScId.Value);
-
-            var Course = _courseRebository.GetCourseById(CourseStudent.CourseId);
-            if (Course.GradingType == GradingType.Written)
-            {
-                var written = (WrittenStudentCourse)CourseStudent;
-                return View("WrittenStudentCourse", written);
-            }
-            else
-            {
-                var practical = (PracticalStudentCourse)CourseStudent;
-                return View("PracticalStudentCourse", practical);
-            }
-
-            
-        }
-
-        [HttpPost]
-        public IActionResult EditWrittenGrade(WrittenStudentCourse WstudentCourse)
-        {
-            int count = _studentCourseRepository.Update(WstudentCourse);
-
-            if (count > 0)
-            {
-                return RedirectToAction(
-                    nameof(StudentList),
-                    new { id = WstudentCourse.CourseId }
-                );
-            }
-
-            return View(WstudentCourse);
-        }
-        [HttpPost]
-        public IActionResult EditPracticalGrade(PracticalStudentCourse PstudentCourse)
-        {
-            int count = _studentCourseRepository.Update(PstudentCourse);
-
-            if (count > 0)
-            {
-                return RedirectToAction(
-                    nameof(StudentList),
-                    new { id = PstudentCourse.CourseId }
-                );
-            }
-
-            return View(PstudentCourse);
-        }
+      
 
 
         public IActionResult StudentReport(int? Id)
@@ -142,6 +93,50 @@ namespace dashboard.PL.Controllers
 
             return View(StudentCourses);
         }
+
+
+        // Save = studentCourse واحد ، Save All = قائمة rows
+        // studentCourse is { Id: > 0 } معناها: موجود وفيه Id حقيقي (عشان courseId ميتحسبش كطالب)
+
+        [HttpPost]
+        public IActionResult SaveAllWritten(int courseId, List<WrittenStudentCourse>? rows, WrittenStudentCourse? studentCourse)
+        {
+            var toSave = studentCourse is { Id: > 0 }
+                ? new List<WrittenStudentCourse> { studentCourse }
+                : rows ?? new List<WrittenStudentCourse>();
+
+            foreach (var sc in toSave)
+                _studentCourseRepository.Update(sc);
+
+            TempData["Message"] = toSave.Count == 0
+                ? "لم يتم العثور على درجات للحفظ"
+                : $"تم حفظ درجات {toSave.Count} طالب";
+
+            return RedirectToAction(nameof(StudentList), new { id = courseId });
+        }
+
+        [HttpPost]
+        public IActionResult SaveAllPractical(int courseId, List<PracticalStudentCourse>? rows, PracticalStudentCourse? studentCourse)
+        {
+            var toSave = studentCourse is { Id: > 0 }
+                ? new List<PracticalStudentCourse> { studentCourse }
+                : rows ?? new List<PracticalStudentCourse>();
+
+            foreach (var sc in toSave)
+                _studentCourseRepository.Update(sc);
+
+            TempData["Message"] = toSave.Count == 0
+                ? "لم يتم العثور على درجات للحفظ"
+                : $"تم حفظ درجات {toSave.Count} طالب";
+
+            return RedirectToAction(nameof(StudentList), new { id = courseId });
+        }
+
+
+
+
+
+
 
 
 
