@@ -1,0 +1,27 @@
+﻿@model IEnumerable<Requestcourses>
+
+<h1>All Courses</h1>
+
+@foreach (var studentGroup in Model.GroupBy(x => x.StudentId))
+{
+    var student = studentGroup.First().Student;
+
+    <h4>@student.Name</h4>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Course</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in studentGroup)
+            {
+                <tr>
+                    <td>@item.Course.Name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -57,6 +57,7 @@ namespace dashboard.DAL.Data.Contexts
 
         public DbSet<StudentCourse> StudentCourses { get; set; }
         public DbSet<Week> Weeks { get; set; }
+        public DbSet<Requestcourses> Requestcourses { get; set; }
 
 
 

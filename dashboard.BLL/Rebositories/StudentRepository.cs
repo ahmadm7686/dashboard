@@ -1,6 +1,7 @@
 ﻿using dashboard.BLL.Interfaces;
 using dashboard.DAL.Data.Contexts;
 using dashboard.DAL.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -23,7 +24,7 @@ namespace dashboard.BLL.Rebositories
 
         public Student GetById(int id)
         {
-            return _context.Students.FirstOrDefault(s => s.Id == id);
+            return _context.Students.Include(s => s.RequestCourses).ThenInclude(rc => rc.Course).FirstOrDefault(s => s.Id == id);
         }
 
         public int Add(Student student)

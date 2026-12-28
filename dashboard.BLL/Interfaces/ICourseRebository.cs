@@ -12,5 +12,6 @@ namespace dashboard.BLL.Interfaces
         int AddCourse(Course course);
         int DeleteCourse(Course course);
         int UpdateCourse(Course course);
+        int Complete();
     }
 }
