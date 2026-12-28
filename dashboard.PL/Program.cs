@@ -19,6 +19,7 @@ namespace dashboard.PL
             builder.Services.AddScoped < ICourseRebository, CourseRebository >();
             builder.Services.AddScoped < IStudentCourseRepository, StudentCourserepository >();
             builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+            builder.Services.AddScoped<IRequestCoursesRepository, RequestCoursesRepository>();
 
 
             builder.Services.AddDbContext<DashboardDbContext>(options =>

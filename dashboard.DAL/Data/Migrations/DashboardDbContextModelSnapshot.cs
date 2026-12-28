@@ -21,6 +21,24 @@ namespace dashboard.DAL.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("dashboard.DAL.Models.Advisor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("InstractorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstractorId");
+
+                    b.ToTable("Advisor");
+                });
+
             modelBuilder.Entity("dashboard.DAL.Models.Course", b =>
                 {
                     b.Property<int>("Id")
@@ -120,6 +138,32 @@ namespace dashboard.DAL.Data.Migrations
                     b.ToTable("Instractors");
                 });
 
+            modelBuilder.Entity("dashboard.DAL.Models.Requestcourses", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestCourseStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("Requestcourses");
+                });
+
             modelBuilder.Entity("dashboard.DAL.Models.Student", b =>
                 {
                     b.Property<int>("Id")
@@ -127,6 +171,9 @@ namespace dashboard.DAL.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AdvisorId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
@@ -142,6 +189,8 @@ namespace dashboard.DAL.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdvisorId");
 
                     b.HasIndex("DepartmentId");
 
@@ -253,6 +302,17 @@ namespace dashboard.DAL.Data.Migrations
                     b.ToTable("WrittenStudentCourses", (string)null);
                 });
 
+            modelBuilder.Entity("dashboard.DAL.Models.Advisor", b =>
+                {
+                    b.HasOne("dashboard.DAL.Models.Instractor", "Instractor")
+                        .WithMany()
+                        .HasForeignKey("InstractorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Instractor");
+                });
+
             modelBuilder.Entity("dashboard.DAL.Models.Course", b =>
                 {
                     b.HasOne("dashboard.DAL.Models.Department", "Department")
@@ -277,11 +337,36 @@ namespace dashboard.DAL.Data.Migrations
                     b.Navigation("Department");
                 });
 
+            modelBuilder.Entity("dashboard.DAL.Models.Requestcourses", b =>
+                {
+                    b.HasOne("dashboard.DAL.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("dashboard.DAL.Models.Student", "Student")
+                        .WithMany("RequestCourses")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("dashboard.DAL.Models.Student", b =>
                 {
+                    b.HasOne("dashboard.DAL.Models.Advisor", "Advisor")
+                        .WithMany("Students")
+                        .HasForeignKey("AdvisorId");
+
                     b.HasOne("dashboard.DAL.Models.Department", "Department")
                         .WithMany("Students")
                         .HasForeignKey("DepartmentId");
+
+                    b.Navigation("Advisor");
 
                     b.Navigation("Department");
                 });
@@ -334,6 +419,11 @@ namespace dashboard.DAL.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("dashboard.DAL.Models.Advisor", b =>
+                {
+                    b.Navigation("Students");
+                });
+
             modelBuilder.Entity("dashboard.DAL.Models.Course", b =>
                 {
                     b.Navigation("Weeks");
@@ -358,6 +448,8 @@ namespace dashboard.DAL.Data.Migrations
             modelBuilder.Entity("dashboard.DAL.Models.Student", b =>
                 {
                     b.Navigation("CourseGrades");
+
+                    b.Navigation("RequestCourses");
                 });
 #pragma warning restore 612, 618
         }

@@ -51,6 +51,10 @@ namespace dashboard.BLL.Rebositories
             _context.Courses.Update(course);
             return _context.SaveChanges();
         }
+        public int Complete()
+        {
+            return _context.SaveChanges();
+        }
 
     }
 }
