@@ -146,10 +146,19 @@ namespace dashboard.DAL.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AcademicYear")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("RequestCourseStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Semester")
                         .HasColumnType("int");
 
                     b.Property<int>("StudentId")
@@ -205,7 +214,13 @@ namespace dashboard.DAL.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AcademicYear")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Semester")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")

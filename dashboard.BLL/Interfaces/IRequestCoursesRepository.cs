@@ -7,10 +7,14 @@ namespace dashboard.BLL.Interfaces
 {
     public interface IRequestCoursesRepository
     {
-        IEnumerable<Requestcourses> GetAllByAdvisorId(int advisorId);
+        IEnumerable<Requestcourses> GetAllRequestCoursesByAdvisorId(int advisorId);
+        IEnumerable<Requestcourses> GetAllRequestedCoursesByStudentId(int StudentId);
+        Requestcourses GetById(int RequestCourseId);
+
         int Add(Requestcourses RequestCourse);
         int Delete(Requestcourses RequestCourse);
         int Update(Requestcourses RequestCourse);
+        
 
     }
 
