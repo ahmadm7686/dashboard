@@ -9,6 +9,6 @@ namespace dashboard.DAL.Data.Configrations
         InCart = 1,
         Pending = 2,
         Registered = 3,
-        Declined = 4
+        Rejected = 4
     }
 }

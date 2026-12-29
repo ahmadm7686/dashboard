@@ -1,0 +1,25 @@
+﻿@model IEnumerable<StudentCourse>
+
+<h1>Student Courses</h1>
+<br />
+<br />
+<h4>@Model.First().Student.Name</h4>
+
+
+<table class="table table-striped">   
+    <thead>
+        <tr>     
+            <th>Course</th>
+            <th>Grade</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var studentCourse in Model)
+        {
+            <tr>
+                <td>@studentCourse.Course.Name</td>
+                <td>@studentCourse.letterGrade</td>
+            </tr>
+        }
+    </tbody>
+</table>

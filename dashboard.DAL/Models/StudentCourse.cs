@@ -14,6 +14,8 @@ namespace dashboard.DAL.Models
         public string? letterGrade { get; set; }
 
         public CourseStatus Status { get; set; } = 0;
+        public Semester? Semester { get; set; }
+        public string? AcademicYear { get; set; }
         public Student Student { get; set; }
         public Course Course { get; set; }
 

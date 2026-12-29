@@ -1,5 +1,6 @@
 ﻿using dashboard.BLL.Interfaces;
 using dashboard.DAL.Data.Configrations;
+using dashboard.DAL.Data.Migrations;
 using dashboard.DAL.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,13 +11,15 @@ namespace dashboard.PL.Controllers
         private readonly ICourseRebository _coursesRebository;
         private readonly IDepartmentRepository _departmentRepository;
         private readonly IStudentRepository _studentRepository;
+        private readonly IStudentCourseRepository _StudentCourseRepository;
         private readonly IRequestCoursesRepository _RequestCoursesRebository;
 
-        public CoursesController(ICourseRebository coursesRebository, IDepartmentRepository departmentRepository, IStudentRepository studentRepository, IRequestCoursesRepository RequestCoursesRebository)
+        public CoursesController(ICourseRebository coursesRebository, IDepartmentRepository departmentRepository, IStudentRepository studentRepository, IStudentCourseRepository StudentCourseRepository, IRequestCoursesRepository RequestCoursesRebository)
         {
             _coursesRebository = coursesRebository;
             _departmentRepository = departmentRepository;
             _studentRepository = studentRepository;
+            _StudentCourseRepository = StudentCourseRepository;
             _RequestCoursesRebository = RequestCoursesRebository;
         }
 
@@ -135,11 +138,68 @@ namespace dashboard.PL.Controllers
         public IActionResult AdvisorView(int AdvisorId)
         {
 
-            var pendingCourses = _RequestCoursesRebository.GetAllByAdvisorId(AdvisorId);
+            var pendingCourses = _RequestCoursesRebository.GetAllRequestCoursesByAdvisorId(AdvisorId);
 
+            var StudentCourses = _StudentCourseRepository.GetAllStudentsByAdvisorId(AdvisorId);
+
+            ViewData["StudentCourses"] = StudentCourses;
 
             return View(pendingCourses);
         }
+
+        public IActionResult Approve(int RequestCourseId, int AdvisorId)
+        {
+            var requestCourse = _RequestCoursesRebository.GetById(RequestCourseId);
+            requestCourse.RequestCourseStatus = RequestCourseStatus.Registered;
+            _RequestCoursesRebository.Update(requestCourse);
+            return RedirectToAction(nameof(AdvisorView), new { AdvisorId = AdvisorId });
+
+        }
+
+        public IActionResult Reject(int RequestCourseId, int AdvisorId)
+        {
+            var requestCourse = _RequestCoursesRebository.GetById(RequestCourseId);
+            requestCourse.RequestCourseStatus = RequestCourseStatus.Rejected;
+            
+            _RequestCoursesRebository.Update(requestCourse);
+            return RedirectToAction(nameof(AdvisorView), new {  AdvisorId = AdvisorId });
+        }
+
+        public IActionResult StudentProfile(int StudentId)
+        {
+            var studentCourses = _StudentCourseRepository.GetAllByStudentId(StudentId);
+           
+            return View(studentCourses);
+        }
+
+        public IActionResult RequestedCoursesDetails(int StudentId)
+        {
+            var students = _RequestCoursesRebository.GetAllRequestedCoursesByStudentId(StudentId);   
+            return View(students);
+        }
+
+        public IActionResult DropCourse(int RequestedCourseId, int StudentId)
+        {
+            var RequestCourse = _RequestCoursesRebository.GetById(RequestedCourseId);
+            if(RequestCourse.RequestCourseStatus == RequestCourseStatus.Registered)
+            {
+                _RequestCoursesRebository.Delete(RequestCourse);
+                TempData["Message"] = "Course dropped successfully.";
+            }
+            else
+            {
+                TempData["Message"] = "Cannot drop course. It is not registered.";
+            }
+            return RedirectToAction(nameof(RequestedCoursesDetails), new { StudentId = StudentId });
+        }
+
+
+
+
+
+
+
+
     }
 
 }

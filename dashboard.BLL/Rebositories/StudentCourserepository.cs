@@ -30,8 +30,13 @@ namespace dashboard.BLL.Rebositories
 
         public IEnumerable<StudentCourse> GetAllByStudentId(int StudentId)
         {
-            return _context.StudentCourses.Include(sc => sc.Student).Include(sc => sc.Course).Where(sc => sc.StudentId == StudentId).ToList(); ;
+            return _context.StudentCourses.Include(sc => sc.Student).Include(sc => sc.Course).Where(sc => sc.StudentId == StudentId).ToList(); 
         }
+        public IEnumerable<StudentCourse> GetAllStudentsByAdvisorId(int advisorId)
+        {
+            return _context.StudentCourses.Include(sc => sc.Student).Include(sc => sc.Course).Where(sc => sc.Student.AdvisorId == advisorId).ToList();
+        }
+
 
 
         public StudentCourse? GetById(int Id)
