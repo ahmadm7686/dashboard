@@ -52,15 +52,23 @@ namespace dashboard.PL.Controllers
             var student = _studentRepository.GetById(StudentId);
 
             int credits = 0;
+            bool Flag = false;
 
             foreach (var requestCourse in student.RequestCourses)
             {
-                if (requestCourse.CourseId == course.Id)
+                if (requestCourse.CourseId == course.Id&&requestCourse.RequestCourseStatus != RequestCourseStatus.Rejected)
                 {
                     TempData["Message"] = "Course already added to cart.";
                     return RedirectToAction("Index");
                 }
-                else if (!requestCourse.Course.Name.Contains("English"))
+                else if (requestCourse.CourseId == course.Id && requestCourse.RequestCourseStatus == RequestCourseStatus.Rejected)
+                {
+                    Flag = true;
+
+                    credits += requestCourse.Course.CreditHours;
+
+                }
+                else if (!requestCourse.Course.Name.Contains("English") && requestCourse.RequestCourseStatus !=RequestCourseStatus.Rejected)
                 {
                     credits += requestCourse.Course.CreditHours;
                 }
@@ -74,14 +82,24 @@ namespace dashboard.PL.Controllers
                 RequestCourseStatus = RequestCourseStatus.InCart
             };
 
-
-            if (course.Name.Contains("English") ||
-                credits + course.CreditHours <= 18)
+            if (Flag)
             {
-                _RequestCoursesRebository.Add(Requestcourses);
-                TempData["Message"] = "Course added to cart successfully.";
-
+                if (course.CreditHours <= 18)
+                {
+                    var rejectedCourse = student.RequestCourses.FirstOrDefault(rc => rc.CourseId == course.Id && rc.RequestCourseStatus == RequestCourseStatus.Rejected);
+                    rejectedCourse.RequestCourseStatus = RequestCourseStatus.InCart;
+                    int Count = _RequestCoursesRebository.Update(rejectedCourse);
+                    TempData["Message"] = "Course added to cart successfully.";
+                }
             }
+
+            else if (course.Name.Contains("English") ||
+             credits + course.CreditHours <= 18)
+            {
+               _RequestCoursesRebository.Add(Requestcourses);
+               TempData["Message"] = "Course added to cart successfully.";
+            }
+            
             else
             {
                 TempData["Message"] = "Cannot add course. Credit limit exceeded.";
@@ -102,7 +120,7 @@ namespace dashboard.PL.Controllers
             }
             foreach (var requestCourse in student.RequestCourses)
             {
-                if (requestCourse.CourseId == course.Id)
+                if (requestCourse.CourseId == course.Id && requestCourse.RequestCourseStatus == RequestCourseStatus.InCart)
                 {
                     _RequestCoursesRebository.Delete(requestCourse);
                     TempData["Message"] = "Course removed from cart successfully.";
@@ -110,7 +128,7 @@ namespace dashboard.PL.Controllers
                 }
                 else
                 {
-                    TempData["Message"] = "Course not in cart.";
+                    TempData["Message"] = "Invlid request.";
                 }
             }
             return RedirectToAction("Index");
