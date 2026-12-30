@@ -33,7 +33,7 @@
                         <td>@item.Course.Name</td>
 
                         <td>
-                            <a asp-action="Approve"  asp-controller="Courses"  asp-route-RequestCourseId="@item.Id"  class="btn btn-success">  Approve </a>
+                            <a asp-action="Approve" asp-controller="Courses" asp-route-RequestCourseId="@item.Id" asp-route-AdvisorId="@item.Student.AdvisorId" class="btn btn-success">  Approve </a>
                         </td>
 
                         <td>
