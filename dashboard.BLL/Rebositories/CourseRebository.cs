@@ -28,7 +28,10 @@ namespace dashboard.BLL.Rebositories
         }
 
 
-
+        public IEnumerable<Course> GetCourseByName(string name)
+        {
+            return _context.Courses.Include(c => c.Instractor).Where(c => c.Name.ToLower().Contains(name.ToLower())).ToList();
+        }
 
 
         public int AddCourse(Course course)

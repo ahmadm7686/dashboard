@@ -1,36 +1,65 @@
 ﻿@model IEnumerable<Requestcourses>
 
-<h1>All Courses</h1>
+<h1>All requested Courses</h1>
 
-@foreach (var studentGroup in Model.GroupBy(x => x.StudentId))
+<a asp-action="AdvisorStudents" asp-controller="Courses" asp-route-AdvisorId="@ViewBag.AdvisorId" class="btn btn-secondary">  My Students  </a>
+@if (Model.Any())
 {
-    var student = studentGroup.First().Student;
+    @foreach (var studentGroup in Model.GroupBy(x => x.StudentId))
+    {
+        var student = studentGroup.First().Student;
 
-    <h4>@student.Name</h4>
-    <a asp-action="StudentProfile" asp-controller="Courses" asp-route-StudentId="@student.Id" class="btn btn-primary">View Student Courses</a>
+        <h4>@student.Name</h4>
+        <br />
+        <br />
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Course</th>
-                <th>Approve</th>
-                <th>Reject</th>
-            </tr>
-        </thead>
 
-        <tbody>
-            @foreach (var item in studentGroup)
-            {
+        <a asp-action="StudentProfile" asp-controller="Courses" asp-route-StudentId="@student.Id" class="btn btn-primary"> View Student Courses </a>
+
+        <table class="table table-striped">
+            <thead>
                 <tr>
-                    <td>@item.Course.Name</td>
-                    <td>
-                        <a asp-action="Approve" asp-controller="Courses" asp-route-RequestCourseId="@item.Id" asp-route-AdvisorId="@item.Student.AdvisorId" class="btn btn-success">Approve</a>
-                    </td>
-                    <td>
-                        <a asp-action="Reject" asp-controller="Courses" asp-route-RequestCourseId="@item.Id" asp-route-AdvisorId="@item.Student.AdvisorId" class="btn btn-danger">Reject</a>
-                    </td>
+                    <th>Course</th>
+                    <th>Approve</th>
+
+                    <th>Reject</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+
+            <tbody>
+                @foreach (var item in studentGroup)
+                {
+                    <tr>
+                        <td>@item.Course.Name</td>
+
+                        <td>
+                            <a asp-action="Approve"  asp-controller="Courses"  asp-route-RequestCourseId="@item.Id"  class="btn btn-success">  Approve </a>
+                        </td>
+
+                        <td>
+                            <form asp-action="Reject" asp-controller="Courses" method="post">
+
+
+                                <input type="hidden" name="RequestCourseId" value="@item.Id" />
+
+                                <input type="hidden" name="AdvisorId" value="@item.Student.AdvisorId" />
+
+                                <input type="text" name="RejectionReason" value="@item.RejectionReason" class="form-control" placeholder="Enter rejection reason" />
+
+
+                                <button type="submit" class="btn btn-danger mt-2"> Reject </button>                               
+
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+else
+{
+    <div class="alert alert-info mt-4 text-center">
+        <h5 class="mb-2">There are no requested courses yet</h5>
+    </div>
 }

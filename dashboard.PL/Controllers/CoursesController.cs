@@ -24,13 +24,26 @@ namespace dashboard.PL.Controllers
         }
 
 
-        public IActionResult Index()
+        public IActionResult Index(string? search)
         {
-            var courses = _coursesRebository.GetAllCourses();
+
+            IEnumerable<Course> Courses;
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                Courses = _coursesRebository.GetCourseByName(search);
+                
+            }
+            else
+            {
+                Courses = _coursesRebository.GetAllCourses();
+            }
 
 
+            
 
-            return View(courses);
+
+            return View(Courses);
         }
 
         public IActionResult AddToCart(int CourseId, int StudentId)
@@ -139,12 +152,16 @@ namespace dashboard.PL.Controllers
         {
 
             var pendingCourses = _RequestCoursesRebository.GetAllRequestCoursesByAdvisorId(AdvisorId);
+            ViewBag.AdvisorId = AdvisorId;
 
-            var StudentCourses = _StudentCourseRepository.GetAllStudentsByAdvisorId(AdvisorId);
-
-            ViewData["StudentCourses"] = StudentCourses;
 
             return View(pendingCourses);
+        }
+        public IActionResult AdvisorStudents(int AdvisorId)
+        {
+            var StudentCourses = _StudentCourseRepository.GetAllStudentsByAdvisorId(AdvisorId);
+
+            return View(StudentCourses);
         }
 
         public IActionResult Approve(int RequestCourseId, int AdvisorId)
@@ -156,10 +173,11 @@ namespace dashboard.PL.Controllers
 
         }
 
-        public IActionResult Reject(int RequestCourseId, int AdvisorId)
+        public IActionResult Reject(int RequestCourseId, int AdvisorId , string RejectionReason)
         {
             var requestCourse = _RequestCoursesRebository.GetById(RequestCourseId);
             requestCourse.RequestCourseStatus = RequestCourseStatus.Rejected;
+            requestCourse.RejectionReason = RejectionReason;
             
             _RequestCoursesRebository.Update(requestCourse);
             return RedirectToAction(nameof(AdvisorView), new {  AdvisorId = AdvisorId });
