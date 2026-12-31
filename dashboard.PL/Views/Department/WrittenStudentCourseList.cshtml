@@ -1,10 +1,11 @@
-﻿@model IEnumerable<WrittenStudentCourse>
+﻿@using System.Globalization
+@model IEnumerable<WrittenStudentCourse>
 
 @{
     ViewData["Title"] = "Students & Grades";
     var inv = CultureInfo.InvariantCulture;
     var list = Model?.ToList() ?? new List<WrittenStudentCourse>();
-    var statusOptions = Html.GetEnumSelectList<CourseStatus>().ToList();   // مرة واحدة بدل 411 مرة
+    var statusOptions = Html.GetEnumSelectList<CourseStatus>().ToList();
 }
 
 @if (TempData["Message"] != null)
@@ -16,136 +17,128 @@
 {
     var course = list.First().Course;
 
-    var passed = list.Count(x => x.Course.MaximumGrade > 0 &&
-        x.TotalGrade / x.Course.MaximumGrade * 100 >= 50);
-    var failed = list.Count - passed;
+    // الطالب اللي كل درجاته صفر لسه ما اترصدلوش، فمش بيتحسب ناجح ولا راسب
+    var graded = list.Where(x => x.IsGraded || x.TermWork != 0 || x.MidTerm != 0 || x.FinalExam != 0).ToList();
+    var passed = graded.Count(x => x.TotalGrade >= x.Course.MinimumGrade);
+    var failed = graded.Count - passed;
 
-    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div class="d-flex justify-content-between align-items-center mb-2">
         <div>
-            <h2 class="mb-1">Students &amp; Grades</h2>
-            <p class="text-muted mb-0">Edit grades, then Save or Save All</p>
+            <h4 class="mb-0">Students &amp; Grades</h4>
+            <small class="text-muted">Edit grades, then Save or Save All</small>
         </div>
 
         <div class="d-flex gap-2 align-items-center">
-            <span class="badge bg-primary fs-6">@list.Count Students</span>
-            <span id="changedCount" class="badge bg-warning text-dark fs-6 d-none">0 edited</span>
-            <button type="button" onclick="saveGrades()" class="btn btn-success">Save All</button>
-            <button type="button" onclick="window.print()" class="btn btn-outline-secondary">Print</button>
+            <span class="badge bg-primary">@list.Count Students</span>
+            <span class="badge bg-success">@passed Passed</span>
+            <span class="badge bg-danger">@failed Failed</span>
+            <span id="changedCount" class="badge bg-warning text-dark d-none">0 edited</span>
+            <button type="button" onclick="saveGrades()" class="btn btn-sm btn-success">Save All</button>
+            <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print</button>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card shadow-sm border-start border-4 border-primary">
-                <div class="card-body py-2">
-                    <div class="text-muted small">Total Students</div>
-                    <div class="fs-4 fw-bold">@list.Count</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm border-start border-4 border-success">
-                <div class="card-body py-2">
-                    <div class="text-muted small">Passed</div>
-                    <div class="fs-4 fw-bold text-success">@passed</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm border-start border-4 border-danger">
-                <div class="card-body py-2">
-                    <div class="text-muted small">Failed</div>
-                    <div class="fs-4 fw-bold text-danger">@failed</div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <form id="saveAllForm"
+          asp-action="SaveAllWritten"
+          method="post"
+          data-title="@course.Name"
+          data-max-term-work="@course.MaxTermWork.ToString("0.##", inv)"
+          data-max-mid-term="@course.MaxMidTerm.ToString("0.##", inv)"
+          data-max-final-exam="@course.MaxFinalExam.ToString("0.##", inv)">
 
-    <form id="saveAllForm" asp-action="SaveAllWritten" method="post">
         <input type="hidden" name="courseId" value="@course.Id" />
 
-        <div class="card shadow-sm">
-            <div class="card-body p-0">
-                <table class="table table-hover align-middle mb-0 text-center">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>#</th>
-                            <th class="text-start">Student Name</th>
-                            <th>Term Work<br /><small>(@course.MaxTermWork)</small></th>
-                            <th>Midterm<br /><small>(@course.MaxMidTerm)</small></th>
-                            <th>Final Exam<br /><small>(@course.MaxFinalExam)</small></th>
-                            <th>Total<br /><small>(@course.MaximumGrade.ToString("0.##"))</small></th>
-                            <th>Percentage</th>
-                            <th>Grade</th>
-                            <th>Status</th>
-                            <th>Course Status</th>
-                            <th class="no-print">Actions</th>
-                        </tr>
-                    </thead>
+        <div class="table-wrap">
+            <table class="table table-bordered align-middle mb-0 text-center grades-table">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th class="text-start">Student Name</th>
+                        <th>Term Work (@course.MaxTermWork)</th>
+                        <th>Midterm (@course.MaxMidTerm)</th>
+                        <th>Final Exam (@course.MaxFinalExam)</th>
+                        <th>Total (@course.MaximumGrade.ToString("0.##"))</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                        <th>Course Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-                    <tbody>
-                        @for (int i = 0; i < list.Count; i++)
+                <tbody>
+                    @for (int i = 0; i < list.Count; i++)
+                    {
+                        var item = list[i];
+                        var max = item.Course.MaximumGrade;
+                        var percentage = max > 0 ? item.TotalGrade / max * 100 : 0;
+                        var isPass = item.TotalGrade >= item.Course.MinimumGrade;
+                        var statusValue = Convert.ToInt32(item.Status).ToString();
+
+                        var grades = new (string Name, decimal Value)[]
                         {
-                            var item = list[i];
-                            var max = item.Course.MaximumGrade;
-                            var percentage = max > 0 ? item.TotalGrade / max * 100 : 0;
-                            var isPass = percentage >= 50;
-                            var statusValue = Convert.ToInt32(item.Status).ToString();
-                            var grades = new (string Name, decimal Value)[]
+                            ("TermWork", item.TermWork),
+                            ("MidTerm", item.MidTerm),
+                            ("FinalExam", item.FinalExam)
+                        };
+
+                        var hasGrades = item.IsGraded || grades.Any(g => g.Value != 0);
+                        var badgeClass = !hasGrades ? "bg-secondary" : isPass ? "bg-success" : "bg-danger";
+
+                        <tr id="row-@item.Id"
+                            data-id="@item.Id"
+                            data-course="@item.CourseId"
+                            data-student="@item.StudentId"
+                            data-letter="@item.letterGrade"
+                            data-graded="@(hasGrades ? "true" : "false")"
+                            class="@(hasGrades && !isPass ? "table-danger" : "")">
+
+                            <td>@(i + 1)</td>
+                            <td class="fw-semibold text-start">@item.Student.Name</td>
+
+                            @foreach (var g in grades)
                             {
-                                ("TermWork", item.TermWork),
-                                ("MidTerm", item.MidTerm),
-                                ("FinalExam", item.FinalExam)
-                            };
-
-                            <tr id="row-@item.Id"
-                                data-id="@item.Id"
-                                data-course="@item.CourseId"
-                                data-student="@item.StudentId"
-                                data-letter="@item.letterGrade"
-                                class="@(isPass ? "" : "table-danger")">
-
-                                <td>@(i + 1)</td>
-                                <td class="fw-semibold text-start">@item.Student.Name</td>
-
-                                @foreach (var g in grades)
-                                {
-                                    <td>
-                                        <input name="@g.Name" type="text" inputmode="decimal"
-                                               value="@g.Value.ToString("0.##", inv)"
-                                               class="form-control form-control-sm text-center mx-auto grade-input" />
-                                    </td>
-                                }
-
-                                <td class="fw-bold">@item.TotalGrade.ToString("0.##")</td>
-                                <td>@percentage.ToString("0.#")%</td>
-                                <td><span class="badge @(isPass ? "bg-success" : "bg-danger") fs-6">@item.letterGrade</span></td>
-                                <td><span class="badge @(isPass ? "bg-success" : "bg-danger")">@(isPass ? "Pass" : "Fail")</span></td>
-
-                                <td style="min-width:180px">
-                                    <select name="Status" class="form-select form-select-sm text-center course-status">
-                                        @foreach (var s in statusOptions)
-                                        {
-                                            <option value="@s.Value" selected="@(s.Value == statusValue)">@s.Text</option>
-                                        }
-                                    </select>
+                                <td>
+                                    <input name="@g.Name" type="text" inputmode="decimal" autocomplete="off"
+                                           value="@g.Value.ToString("0.##", inv)"
+                                           class="form-control form-control-sm text-center mx-auto grade-input" />
                                 </td>
+                            }
 
-                                <td class="no-print text-nowrap">
-                                    <button type="button" onclick="saveGrades(this)" class="btn btn-sm btn-success">Save</button>
-                                    <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-sm btn-info">Report</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                            <td class="fw-bold">@item.TotalGrade.ToString("0.##")</td>
+                            <td>@percentage.ToString("0.#")%</td>
+                            <td><span class="badge @badgeClass">@(hasGrades ? (object)item.letterGrade : "-")</span></td>
+                            <td><span class="badge @badgeClass">@(!hasGrades ? "-" : isPass ? "Pass" : "Fail")</span></td>
+
+                            <td>
+                                <select name="Status" class="form-select form-select-sm course-status">
+                                    <option value="@statusValue" selected>@statusOptions.FirstOrDefault(s => s.Value == statusValue)?.Text</option>
+                                </select>
+                            </td>
+
+                            <td class="text-nowrap">
+                                <button type="button" onclick="saveGrades(this)" class="btn btn-sm btn-success">Save</button>
+                                <a asp-action="StudentReport" asp-route-id="@item.StudentId" class="btn btn-sm btn-info">Report</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
 
-        <div class="mt-3 no-print">
-            <button type="button" onclick="saveGrades()" class="btn btn-success">Save All</button>
+        <div id="pager" class="d-flex justify-content-center align-items-center gap-3 mt-2">
+            <button type="button" id="prevPage" class="btn btn-sm btn-outline-primary">Previous</button>
+            <span id="pageLabel"></span>
+            <button type="button" id="nextPage" class="btn btn-sm btn-outline-primary">Next</button>
         </div>
     </form>
+
+    <template id="statusTemplate">
+        @foreach (var s in statusOptions)
+        {
+            <option value="@s.Value">@s.Text</option>
+        }
+    </template>
 }
 else
 {
@@ -155,199 +148,368 @@ else
 }
 
 <style>
-    html {
-        scroll-behavior: auto !important;
+    body > .container {
+        max-width: 100% !important;
+        padding-inline: 8px;
     }
 
-    .form-control, .form-select, .btn {
-        transition: none !important;
+    .table-wrap {
+        overflow-x: auto;
     }
 
-        .form-control.grade-input {
-            width: 90px;
+    .grades-table {
+        width: 100%;
+        font-size: 12px;
+    }
+
+        .grades-table > :not(caption) > * > * {
+            padding: 1px 2px;
         }
 
-    .course-status {
-        width: 160px;
-        margin: 0 auto;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        padding: 5px 34px 5px 14px !important;
-    }
+        .grades-table tbody td {
+            height: 26px;
+            white-space: nowrap;
+        }
 
-        .course-status.status-normal {
+        .grades-table tr.other-page {
+            display: none;
+        }
+
+        .grades-table .grade-input,
+        .grades-table .course-status {
+            height: 22px;
+            min-height: 0;
+            padding-block: 0;
+            font-size: 12px;
+            box-shadow: none;
+            transition: none;
+        }
+
+        .grades-table .grade-input {
+            width: 100%;
+            min-width: 40px;
+            max-width: 70px;
+            padding-inline: 2px;
+        }
+
+            .grades-table .grade-input:focus {
+                outline: 2px solid #0d6efd;
+            }
+
+            .grades-table .grade-input.is-invalid {
+                border: 2px solid #dc3545;
+                background-color: #fff5f5;
+            }
+
+        .grades-table .btn {
+            padding: 0 6px;
+            font-size: 11px;
+            transition: none;
+        }
+
+        .grades-table .course-status {
+            width: 100%;
+            min-width: 100px;
+            max-width: 150px;
+            margin: auto;
+            font-weight: 600;
+        }
+
+        .grades-table .status-normal {
             background-color: #e8f5e9;
             border-color: #a5d6a7;
             color: #2e7d32;
         }
 
-        .course-status.status-other {
+        .grades-table .status-other {
             background-color: #fff3e0;
             border-color: #ffcc80;
             color: #e65100;
         }
 
+    #printArea {
+        display: none;
+    }
+
+    @@page {
+        size: A4 portrait;
+        margin: 6mm;
+    }
+
     @@media print {
-        .no-print, nav, footer {
+        body > *:not(#printArea) {
             display: none !important;
         }
 
-        .card {
-            box-shadow: none !important;
-            border: none !important;
-        }
-
-        input.form-control {
-            border: none !important;
-            background: transparent !important;
-        }
-
-        .course-status {
-            appearance: none;
-            -webkit-appearance: none;
-            border: none !important;
-            background: transparent !important;
+        html, body {
+            margin: 0 !important;
             padding: 0 !important;
-            width: auto;
-            text-align: center;
+            background: #fff !important;
         }
+
+        #printArea {
+            display: block;
+            direction: ltr;
+            color: #000;
+        }
+
+            #printArea section:not(:last-child) {
+                break-after: page;
+            }
+
+            #printArea table {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+                font-size: 7.5pt;
+                line-height: 1.1;
+            }
+
+            #printArea caption {
+                caption-side: top;
+                color: #000;
+                padding: 0 0 1mm;
+                font-weight: bold;
+            }
+
+            #printArea th, #printArea td {
+                border: 1px solid #555;
+                padding: 0 1px;
+                text-align: center;
+                overflow: hidden;
+            }
+
+            #printArea th {
+                font-size: 6.5pt;
+            }
+
+            #printArea tbody tr {
+                height: 5mm;
+            }
+
+            #printArea td:nth-child(2) {
+                text-align: start;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
     }
 </style>
 
 <script>
-    const form = document.getElementById('saveAllForm');
-    const editedRowIds = new Set();
+    (() => {
+        const form = document.getElementById('saveAllForm');
+        if (!form) return;
 
-    // إخفاء الصفر عند الدخول للخانة
-    form?.addEventListener('focusin', e => {
-        if (e.target.matches('.grade-input') && Number(e.target.value.replace(',', '.')) === 0)
-            e.target.value = '';
-    });
+        const PER_PAGE = 50;
+        const table = form.querySelector('table');
+        const rows = [...table.tBodies[0].rows];
+        const grid = rows.map(r => [...r.querySelectorAll('.grade-input')]);
+        const edited = new Set();
+        const d = form.dataset;
 
-    // إرجاع الصفر عند الخروج من خانة فاضية
-    form?.addEventListener('focusout', e => {
-        if (e.target.matches('.grade-input') && e.target.value.trim() === '')
-            e.target.value = '0';
-    });
-
-    // تسجيل الصف المعدّل (درجة أو Course Status)
-    form?.addEventListener('input', e => {
-        const t = e.target;
-
-        if (t.matches('.course-status')) paintStatus(t);
-        else if (!t.matches('.grade-input')) return;
-
-        editedRowIds.add(t.closest('tr').id);
-        updateChangedCount();
-    });
-
-    // التنقل بالأسهم
-    form?.addEventListener('keydown', e => {
-        const input = e.target;
-        if (!input.matches('.grade-input')) return;
-
-        const row = input.closest('tr');
-        const cells = [...row.querySelectorAll('.grade-input')];
-        const col = cells.indexOf(input);
-        const len = input.value.length;
-        const noSel = input.selectionStart === input.selectionEnd;
-
-        const moves = {
-            ArrowRight: () => noSel && input.selectionEnd === len && cells[col + 1],
-            ArrowLeft: () => noSel && input.selectionStart === 0 && cells[col - 1],
-            ArrowDown: () => row.nextElementSibling?.querySelectorAll('.grade-input')[col],
-            ArrowUp: () => row.previousElementSibling?.querySelectorAll('.grade-input')[col]
+        // حدود الدرجات
+        const limits = {
+            TermWork: Number(d.maxTermWork),
+            MidTerm: Number(d.maxMidTerm),
+            FinalExam: Number(d.maxFinalExam)
         };
 
-        const target = moves[e.key]?.();
-        if (!target) return;
+        function validate(input) {
+            const value = input.value.trim().replace(',', '.') || '0';
+            const ok = /^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(value) && Number(value) <= limits[input.name];
+            input.classList.toggle('is-invalid', !ok);
+            if (ok && input.value.trim() !== '') input.value = value;
+            return ok;
+        }
 
-        e.preventDefault();
+        // ---------- حالة المقرر ----------
+        function paint(select) {
+            const normal = select.options[select.selectedIndex].text.trim().toLowerCase() === 'normal';
+            select.classList.toggle('status-normal', normal);
+            select.classList.toggle('status-other', !normal);
+        }
 
-        const pos = e.key === 'ArrowRight' ? 0
-            : e.key === 'ArrowLeft' ? target.value.length
-                : input.selectionStart;
+        // باقي الاختيارات بتتحمل لما تفتح القائمة بس
+        function fill(e) {
+            const s = e.target;
+            if (!s.matches('.course-status') || s.options.length > 1) return;
+            const current = s.value;
+            s.replaceChildren(document.getElementById('statusTemplate').content.cloneNode(true));
+            s.value = current;
+        }
 
-        target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        target.setSelectionRange(Math.min(pos, target.value.length), Math.min(pos, target.value.length));
-    });
+        form.querySelectorAll('.course-status').forEach(paint);
+        form.addEventListener('pointerdown', fill);
+        form.addEventListener('focusin', fill);
 
-    // تلوين الـ Course Status
-    function paintStatus(select) {
-        const isNormal = select.options[select.selectedIndex].text.trim().toLowerCase() === 'normal';
-        select.classList.toggle('status-normal', isNormal);
-        select.classList.toggle('status-other', !isNormal);
-    }
-    document.querySelectorAll('.course-status').forEach(paintStatus);
+        // ---------- التعديلات ----------
+        function markEdited(el) {
+            edited.add(el.closest('tr'));
+            const badge = document.getElementById('changedCount');
+            badge.textContent = edited.size + ' edited';
+            badge.classList.remove('d-none');
+        }
 
-    function updateChangedCount() {
-        const badge = document.getElementById('changedCount');
-        badge.textContent = editedRowIds.size + ' edited';
-        badge.classList.toggle('d-none', editedRowIds.size === 0);
-    }
-
-    // التحقق من الدرجات (الفاضي = 0)
-    function validateRows(rows) {
-        for (const input of rows.flatMap(r => [...r.querySelectorAll('.grade-input')])) {
-            const v = input.value.trim().replace(',', '.') || '0';
-
-            if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(v)) {
-                alert('Please enter a valid non-negative grade with up to 2 decimal places.');
-                input.focus();
-                return false;
+        form.addEventListener('input', e => {
+            const t = e.target;
+            if (t.matches('.grade-input')) {
+                // أي درجة تتكتب، حتى لو صفر، معناها إن الطالب اترصدله
+                if (t.value.trim() !== '') t.closest('tr').dataset.graded = 'true';
+                validate(t);
             }
-            input.value = v;
+            else if (t.matches('.course-status')) paint(t);
+            else return;
+            markEdited(t);
+        });
+
+        // إخفاء الصفر عند الدخول وإرجاعه عند الخروج
+        form.addEventListener('focusin', e => {
+            const t = e.target;
+            if (t.matches('.grade-input') && Number(t.value.replace(',', '.')) === 0) t.value = '';
+        });
+
+        form.addEventListener('focusout', e => {
+            const t = e.target;
+            if (t.matches('.grade-input') && t.value.trim() === '') {
+                t.value = '0';
+                t.classList.remove('is-invalid');
+            }
+        });
+
+        // ---------- 50 طالب في الصفحة ----------
+        let page = 0;
+        const pages = Math.ceil(rows.length / PER_PAGE);
+        const prev = document.getElementById('prevPage');
+        const next = document.getElementById('nextPage');
+
+        function show(n) {
+            page = Math.max(0, Math.min(n, pages - 1));
+            rows.forEach((r, i) => r.classList.toggle('other-page', Math.floor(i / PER_PAGE) !== page));
+            document.getElementById('pageLabel').textContent = `Page ${page + 1} of ${pages}`;
+            prev.disabled = page === 0;
+            next.disabled = page === pages - 1;
         }
-        return true;
-    }
 
-    // Save (button = صف واحد) / Save All (بدون button = الصفوف المعدلة)
-    function saveGrades(button) {
-        const singleRow = button?.closest('tr');
-        const rows = singleRow
-            ? [singleRow]
-            : [...editedRowIds].map(id => document.getElementById(id));
+        prev.onclick = () => show(page - 1);
+        next.onclick = () => show(page + 1);
+        if (pages === 1) document.getElementById('pager').classList.add('d-none');
+        // الرجوع لنفس الصفحة ونفس المكان بعد الحفظ
+        const posKey = 'gradesPos:' + form.querySelector('[name="courseId"]').value;
+        const saved = JSON.parse(sessionStorage.getItem(posKey) || 'null');
+        sessionStorage.removeItem(posKey);
+        show(saved?.page ?? 0);
+        if (saved) window.addEventListener('load', () => window.scrollTo(0, saved.y));
 
-        if (!rows.length) {
-            alert('مفيش تعديلات عشان تتحفظ');
-            return;
-        }
-        if (!validateRows(rows)) return;
+        // ---------- تنقل سريع ----------
+        form.addEventListener('keydown', e => {
+            const input = e.target;
+            if (!input.matches('.grade-input') || e.shiftKey || e.ctrlKey || e.altKey) return;
 
-        const f = document.createElement('form');
-        f.method = 'post';
-        f.action = form.action;
+            const move = { ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+            if (!move) return;
+            e.preventDefault();
 
-        const add = (name, value) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = name;
-            input.value = value;
-            f.appendChild(input);
+            const r = rows.indexOf(input.closest('tr'));
+            const target = grid[r + move[0]]?.[grid[r].indexOf(input) + move[1]];
+            if (!target) return;
+
+            const targetPage = Math.floor((r + move[0]) / PER_PAGE);
+            if (targetPage !== page) show(targetPage);
+
+            target.focus();
+            target.select();
+        });
+
+        // ---------- الحفظ ----------
+        window.saveGrades = button => {
+            // زرار Save بيحفظ كل التعديلات زي Save All، ومعاهم صف الزرار
+            const current = button?.closest('tr');
+            const list = [...new Set(current ? [...edited, current] : edited)];
+
+            if (!list.length) {
+                alert('مفيش تعديلات عشان تتحفظ');
+                return;
+            }
+
+            for (const row of list) {
+                for (const input of row.querySelectorAll('.grade-input')) {
+                    if (validate(input)) continue;
+                    show(Math.floor(rows.indexOf(row) / PER_PAGE));
+                    alert(`Please enter a valid grade between 0 and ${limits[input.name]}`);
+                    input.focus();
+                    return;
+                }
+            }
+
+            const f = document.createElement('form');
+            f.method = 'post';
+            f.action = form.action;
+
+            const add = (name, value) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = value;
+                f.appendChild(input);
+            };
+
+            ['__RequestVerificationToken', 'courseId'].forEach(n => {
+                const el = form.querySelector(`[name="${n}"]`);
+                if (el) add(n, el.value);
+            });
+
+            list.forEach((row, i) => {
+                const p = `rows[${i}]`;
+                add(`${p}.Id`, row.dataset.id);
+                add(`${p}.CourseId`, row.dataset.course);
+                add(`${p}.StudentId`, row.dataset.student);
+                add(`${p}.letterGrade`, row.dataset.letter);
+                add(`${p}.IsGraded`, row.dataset.graded);
+                row.querySelectorAll('[name]').forEach(x => add(`${p}.${x.name}`, x.value));
+            });
+
+            document.body.appendChild(f);
+            sessionStorage.setItem(posKey, JSON.stringify({ page, y: window.scrollY }));
+            f.submit();
         };
 
-        // الـ Token و courseId من الفورم الاصلي
-        ['__RequestVerificationToken', 'courseId'].forEach(n => {
-            const el = form.querySelector(`[name="${n}"]`);
-            if (el) add(n, el.value);
+        // ---------- الطباعة ----------
+        const printArea = document.createElement('div');
+        printArea.id = 'printArea';
+        document.body.appendChild(printArea);
+
+        window.addEventListener('beforeprint', () => {
+            const heads = [...table.tHead.rows[0].cells].slice(0, 10).map(c => c.textContent.trim());
+            const widths = [4, 32, 9, 9, 9, 8, 8, 6, 6, 9];
+
+            const add = (parent, tag, text) => {
+                const el = parent.appendChild(document.createElement(tag));
+                if (text !== undefined) el.textContent = text;
+                return el;
+            };
+
+            printArea.replaceChildren();
+
+            for (let start = 0; start < rows.length; start += PER_PAGE) {
+                const t = add(add(printArea, 'section'), 'table');
+                add(t, 'caption', d.title);
+                const cols = add(t, 'colgroup');
+                widths.forEach(w => add(cols, 'col').style.width = w + '%');
+                const head = add(add(t, 'thead'), 'tr');
+                heads.forEach(h => add(head, 'th', h));
+                const body = add(t, 'tbody');
+
+                rows.slice(start, start + PER_PAGE).forEach(row => {
+                    const tr = add(body, 'tr');
+                    [...row.cells].slice(0, 10).forEach(cell => {
+                        const input = cell.querySelector('input');
+                        const select = cell.querySelector('select');
+                        add(tr, 'td', input ? input.value
+                            : select ? select.options[select.selectedIndex].text.trim()
+                                : cell.textContent.trim());
+                    });
+                });
+            }
         });
-
-        rows.forEach((row, index) => {
-            const prefix = singleRow ? 'studentCourse' : `rows[${index}]`;
-            const d = row.dataset;
-
-            add(`${prefix}.Id`, d.id);
-            add(`${prefix}.CourseId`, d.course);
-            add(`${prefix}.StudentId`, d.student);
-            add(`${prefix}.letterGrade`, d.letter);
-
-            row.querySelectorAll('[name]').forEach(input => add(`${prefix}.${input.name}`, input.value));
-        });
-
-        document.body.appendChild(f);
-        f.submit();
-    }
+    })();
 </script>

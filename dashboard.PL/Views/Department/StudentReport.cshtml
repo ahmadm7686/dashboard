@@ -2,7 +2,10 @@
 
 @{
     ViewData["Title"] = "Student Report";
+    var list = Model?.ToList() ?? new List<StudentCourse>();
 }
+
+<h4 class="print-title">Student Report</h4>
 
 <div class="d-flex justify-content-between align-items-center mb-4 no-print">
     <div>
@@ -12,15 +15,17 @@
     <button type="button" onclick="window.print()" class="btn btn-outline-secondary">Print</button>
 </div>
 
-@if (Model != null && Model.Any())
+@if (list.Any())
 {
-    var student = Model.First().Student;
-    var gpa = ViewData["Gpa"];
-    var passed = Model.Count(x => x.Course.MaximumGrade > 0
-        && x.TotalGrade / x.Course.MaximumGrade * 100 >= 50);
-    var failed = Model.Count() - passed;
+    var student = list.First().Student;
 
-    <div class="row g-3 mb-4">
+    // المادة مترصدة لو اتعلم عليها أو ليها درجة
+    var graded = list.Where(x => x.IsGraded || x.TotalGrade > 0).ToList();
+    var passed = graded.Count(x => x.TotalGrade >= x.Course.MinimumGrade);
+    var failed = graded.Count - passed;
+    var gpa = graded.Any() ? ViewData["Gpa"] : "-";
+
+    <div class="row g-3 mb-4 summary">
         <div class="col-md-3">
             <div class="card shadow-sm border-start border-4 border-primary">
                 <div class="card-body py-2">
@@ -56,11 +61,11 @@
     </div>
 
     <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <table class="table table-hover align-middle mb-0 text-center">
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-bordered align-middle mb-0 text-center report-table">
                 <thead class="table-dark">
                     <tr>
-                        <th style="width:50px">#</th>
+                        <th>#</th>
                         <th class="text-start">Course Name</th>
                         <th>Total Grade</th>
                         <th>Maximum Grade</th>
@@ -70,32 +75,23 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @{
-                        int i = 1;
-                    }
-                    @foreach (var item in Model)
+                    @for (int i = 0; i < list.Count; i++)
                     {
+                        var item = list[i];
                         var max = item.Course.MaximumGrade;
                         var percentage = max > 0 ? item.TotalGrade / max * 100 : 0;
-                        var isPass = percentage >= 50;
+                        var hasGrades = item.IsGraded || item.TotalGrade > 0;
+                        var isPass = item.TotalGrade >= item.Course.MinimumGrade;
+                        var badgeClass = !hasGrades ? "bg-secondary" : isPass ? "bg-success" : "bg-danger";
 
-                        <tr class="@(isPass ? "" : "table-danger")">
-                            <td class="text-muted">@(i++)</td>
+                        <tr class="@(hasGrades && !isPass ? "table-danger" : "")">
+                            <td class="text-muted">@(i + 1)</td>
                             <td class="fw-semibold text-start">@item.Course.Name</td>
-                            <td class="fw-bold">@item.TotalGrade.ToString("0.##")</td>
+                            <td class="fw-bold">@(hasGrades ? item.TotalGrade.ToString("0.##") : "-")</td>
                             <td>@max.ToString("0.##")</td>
-                            <td>@percentage.ToString("0.#")%</td>
-                            <td><span class="badge @(isPass ? "bg-success" : "bg-danger") fs-6">@item.letterGrade</span></td>
-                            <td>
-                                @if (isPass)
-                                {
-                                    <span class="badge bg-success">Pass</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-danger">Fail</span>
-                                }
-                            </td>
+                            <td>@(hasGrades ? percentage.ToString("0.#") + "%" : "-")</td>
+                            <td><span class="badge @badgeClass">@(hasGrades ? (object)item.letterGrade : "-")</span></td>
+                            <td><span class="badge @badgeClass">@(!hasGrades ? "-" : isPass ? "Pass" : "Fail")</span></td>
                         </tr>
                     }
                 </tbody>
@@ -111,14 +107,119 @@ else
 }
 
 <style>
+    .print-title {
+        display: none;
+    }
+
     @@media print {
-        .no-print, nav, footer {
+        .print-title {
+            display: block;
+            text-align: center;
+        }
+    }
+
+    .report-table {
+        font-size: 14px;
+    }
+
+        .report-table > :not(caption) > * > * {
+            padding: 4px 6px;
+        }
+
+    @@page {
+        size: A4 portrait;
+        margin: 8mm;
+    }
+
+    /* طباعة عادية: أبيض وأسود من غير ألوان ولا كروت */
+    @@media print {
+        .no-print, header, nav, footer {
             display: none !important;
         }
 
+        html, body {
+            background: #fff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+            body > .container, main {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            body *, body *::before, body *::after {
+                color: #000 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                border-radius: 0 !important;
+            }
+        /* Bootstrap بيلوّن خلايا الجدول عن طريق المتغير ده */
+        .report-table > * > * > * {
+            --bs-table-accent-bg: transparent !important;
+            --bs-table-bg-state: transparent !important;
+        }
+        /* بيانات الطالب كسطر كلام عادي */
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            margin: 0 0 4mm !important;
+        }
+
+            .summary > div {
+                width: auto;
+                flex: 0 0 auto;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .summary .card, .summary .card-body {
+                border: none !important;
+                padding: 0 !important;
+            }
+
+            .summary .card-body {
+                display: flex;
+                gap: 4px;
+                align-items: baseline;
+            }
+
+                .summary .card-body > div {
+                    font-size: 10pt !important;
+                }
+
+                    .summary .card-body > div:first-child::after {
+                        content: ":";
+                    }
+
         .card {
-            box-shadow: none !important;
             border: none !important;
         }
+
+        .table-responsive {
+            overflow: visible;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+        }
+
+            .report-table th, .report-table td {
+                border: 1px solid #000 !important;
+            }
+
+            .report-table tr {
+                break-inside: avoid;
+            }
+
+            .report-table .badge {
+                padding: 0;
+                font-size: inherit !important;
+                font-weight: normal;
+            }
     }
 </style>
