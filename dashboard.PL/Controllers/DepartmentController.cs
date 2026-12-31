@@ -41,57 +41,61 @@ namespace dashboard.PL.Controllers
 
         public IActionResult StudentList(int? id)
         {
-            if (id == null) { return BadRequest(); }
+            if (id == null) return BadRequest();
 
+            var studentsInCourse = _studentCourseRepository.GetAllByCourseId(id.Value).ToList();
 
-            var StudentsInCourse = _studentCourseRepository.GetAllByCourseId(id.Value);
-            foreach (var sc in StudentsInCourse)
+            foreach (var sc in studentsInCourse)
             {
-                decimal MaxGrade = sc.Course.MaximumGrade;
-                int hours = sc.Course.CreditHours;
-                decimal percentage = sc.TotalGrade / MaxGrade * 100;
+                // لسه ما اترصدلوش: من غير تقدير
+                if (!sc.IsGraded && sc.TotalGrade == 0)
+                {
+                    sc.letterGrade = "-";
+                    continue;
+                }
 
-                string letterGrade = Calculate.LetterGrade(percentage);
-                sc.letterGrade = letterGrade;
-                
+                decimal percentage = sc.Course.MaximumGrade > 0
+                    ? sc.TotalGrade / sc.Course.MaximumGrade * 100
+                    : 0;
+
+                bool isEnglish = sc.Course.Name != null &&
+                    sc.Course.Name.Contains("English", StringComparison.OrdinalIgnoreCase);
+
+                sc.letterGrade = isEnglish
+                    ? Calculate.LetterGrade_50(percentage)
+                    : Calculate.LetterGrade(percentage);
             }
+
             _studentCourseRepository.Complete();
 
+            var course = _courseRebository.GetCourseById(id.Value);
 
-            var Course = _courseRebository.GetCourseById(id.Value);
-            if (Course.GradingType == GradingType.Written)
-            {
-                var written = StudentsInCourse.OfType<WrittenStudentCourse>().ToList();
-                return View("WrittenStudentCourseList", written);
+            if (course.GradingType == GradingType.Written)
+                return View("WrittenStudentCourseList",
+                    studentsInCourse.OfType<WrittenStudentCourse>().ToList());
 
-            }
-            else
-            {
-                var practical = StudentsInCourse.OfType<PracticalStudentCourse>().ToList();
-                return View("PracticalStudentCourseList", practical);
-
-            }
+            return View("PracticalStudentCourseList",
+                studentsInCourse.OfType<PracticalStudentCourse>().ToList());
         }
+
         [HttpGet]
-      
-
-
         public IActionResult StudentReport(int? Id)
-       {
-            
+        {
+            if (Id == null) return BadRequest();
 
-            var StudentCourses = _studentCourseRepository.GetAllByStudentId(Id.Value);
+            var studentCourses = _studentCourseRepository.GetAllByStudentId(Id.Value).ToList();
+            var student = studentCourses.FirstOrDefault()?.Student;
+            if (student == null) return NotFound();
 
-            var Gpa = Calculate.CalculateGpa(StudentCourses.ToList());
+            // المواد اللي لسه ما اترصدتش ما تدخلش في الـ GPA
+            var graded = studentCourses.Where(x => x.IsGraded || x.TotalGrade > 0).ToList();
+            var gpa = graded.Any() ? Calculate.CalculateGpa(graded) : 0;
 
-            var student = StudentCourses.FirstOrDefault()?.Student;
-            student.Gpa = Gpa;
-
+            student.Gpa = gpa;
             _studentCourseRepository.Complete();
 
-            ViewData["Gpa"] = Gpa;
-
-            return View(StudentCourses);
+            ViewData["Gpa"] = gpa;
+            return View(studentCourses);
         }
 
 

@@ -220,6 +220,9 @@ namespace dashboard.DAL.Data.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsGraded")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("Semester")
                         .HasColumnType("int");
 

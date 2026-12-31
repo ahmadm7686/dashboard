@@ -12,6 +12,7 @@ namespace dashboard.DAL.Models
         public int CourseId { get; set; }
         public int StudentId { get; set; }
         public string? letterGrade { get; set; }
+        public bool IsGraded { get; set; }
 
         public CourseStatus Status { get; set; } = 0;
         public Semester? Semester { get; set; }
@@ -25,8 +26,11 @@ namespace dashboard.DAL.Models
 
     public class WrittenStudentCourse : StudentCourse
     {
+        
         public decimal TermWork { get; set; }
+        
         public decimal MidTerm { get; set; }
+       
         public decimal FinalExam { get; set; }
 
         public override decimal TotalGrade => TermWork + MidTerm + FinalExam;

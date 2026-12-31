@@ -7,15 +7,17 @@ namespace dashboard.PL.services
             
         public static decimal GetPoints(decimal percentage)
         {
-            if (percentage >= 90) return 4.0m;
-            if (percentage >= 85) return 3.7m;
-            if (percentage >= 80) return 3.3m;
-            if (percentage >= 75) return 3.0m;
-            if (percentage >= 70) return 2.7m;
-            if (percentage >= 65) return 2.3m;
-            if (percentage >= 60) return 2.0m;
-            if (percentage >= 55) return 1.7m;
-            if (percentage >= 50) return 1.0m;
+            if (percentage >= 97) return 4.0m;
+            if (percentage >= 93) return 4.0m;
+            if (percentage >= 89) return 3.7m;
+            if (percentage >= 84) return 3.3m;
+            if (percentage >= 80) return 3.0m;
+            if (percentage >= 76) return 2.7m;
+            if (percentage >= 73) return 2.3m;
+            if (percentage >= 70) return 2.0m;
+            if (percentage >= 67) return 1.7m;
+            if (percentage >= 64) return 1.3m;
+            if (percentage >= 60) return 1.0m;
             return 0.0m;
         }
 
@@ -48,18 +50,35 @@ namespace dashboard.PL.services
 
         public static string LetterGrade(decimal percentage)
         {
-            if (percentage >= 95) return "A+";
-            if (percentage >= 90) return "A";
-            if (percentage >= 85) return "B+";
+            if (percentage >= 97) return "A+";
+            if (percentage >= 93) return "A";
+            if (percentage >= 89) return "A-";
+            if (percentage >= 84) return "B+";
             if (percentage >= 80) return "B";
-            if (percentage >= 75) return "B-";
-            if (percentage >= 70) return "C+";
-            if (percentage >= 65) return "C";
-            if (percentage >= 60) return "C-";
-            if (percentage >= 55) return "D+";
+            if (percentage >= 76) return "B-";
+            if (percentage >= 73) return "C+";
+            if (percentage >= 70) return "C";
+            if (percentage >= 67) return "C-";
+            if (percentage >= 64) return "D+";
+            if (percentage >= 60) return "D";
+            return "F";
+        }
+        public static string LetterGrade_50(decimal percentage)
+        {
+            if (percentage >= 97) return "A+";
+            if (percentage >= 90) return "A";
+            if (percentage >= 85) return "A-";
+            if (percentage >= 80) return "B+";
+            if (percentage >= 75) return "B";
+            if (percentage >= 70) return "B-";
+            if (percentage >= 65) return "C+";
+            if (percentage >= 62) return "C";
+            if (percentage >= 58) return "C-";
+            if (percentage >= 54) return "D+";
             if (percentage >= 50) return "D";
             return "F";
         }
+
 
 
 
