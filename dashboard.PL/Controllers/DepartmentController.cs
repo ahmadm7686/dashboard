@@ -2,6 +2,7 @@
 using dashboard.DAL.Data.Configrations;
 using dashboard.DAL.Models;
 using dashboard.PL.services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -19,7 +20,7 @@ namespace dashboard.PL.Controllers
             _departmentRepository = departmentRepository;
         }
 
-
+        [Authorize(Roles = "Admin,Control")]
         public IActionResult Index()
         {
             var departments = _departmentRepository.GetAllDepartments();

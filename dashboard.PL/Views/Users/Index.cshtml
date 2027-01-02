@@ -1,0 +1,41 @@
+﻿@* Views/Users/Index.cshtml *@
+@model List<AppUser>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<h3>المستخدمين</h3>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">@TempData["Message"]</div>
+}
+
+<form asp-action="Save" method="post" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="email" type="email" class="form-control" placeholder="Email" required /></div>
+    <div class="col-md-3"><input name="password" type="password" class="form-control" placeholder="Password" minlength="8" autocomplete="new-password" required /></div>
+    <div class="col-md-3">
+        <select name="role" class="form-select">
+            @foreach (var r in Roles.All.Reverse())
+            {
+                <option>@r</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-success w-100">Save</button></div>
+</form>
+
+<table class="table table-bordered">
+    <tr><th>Email</th><th>Role</th><th></th></tr>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Email</td>
+            <td>@u.Role</td>
+            <td>
+                <form asp-action="Delete" asp-route-id="@u.Id" method="post" onsubmit="return confirm('متأكد من الحذف؟')">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
